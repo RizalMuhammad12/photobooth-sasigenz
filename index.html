@@ -327,77 +327,23 @@
       transform: scale(1.22);
     }
 
-    .frame-live-stage {
+    .viewport-wrap {
       position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: var(--cream);
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #2C1220;
       border-radius: var(--radius-md);
-      padding: 10px;
-      border: 2px solid var(--pink-light);
       overflow: hidden;
+      border: 4px solid var(--pink-light);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
     }
 
-    #camera-frame-canvas {
-      max-width: 100%;
-      max-height: 60vh;
-      width: auto;
-      height: auto;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(91, 35, 64, 0.16);
-      display: block;
-    }
-
-    /* Video tetap dirender minimal agar iOS/iPadOS Safari terus mendecode frame untuk canvas */
     #camera-video {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 2px;
-      height: 2px;
-      opacity: 0.01;
-      pointer-events: none;
-      z-index: -1;
-    }
-
-    .orientation-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: var(--cream);
-      border: 2px solid var(--pink-light);
-      border-radius: var(--radius-md);
-      padding: 10px;
-    }
-
-    .orientation-label {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--pink-dark);
-      text-align: center;
-    }
-
-    .orientation-toggle {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .orient-btn {
-      min-height: 48px;
-      padding: 8px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--white);
-      border: 2px solid var(--pink-light);
-      color: var(--pink-dark);
-      font-size: 0.94rem;
-    }
-
-    .orient-btn[aria-pressed="true"] {
-      background: var(--pink-dark);
-      border-color: var(--pink-dark);
-      color: var(--white);
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
     }
 
     .countdown-overlay {
@@ -596,7 +542,6 @@
         align-items: start;
       }
 
-      #camera-frame-canvas,
       #strip-canvas {
         max-height: 74vh;
       }
@@ -641,8 +586,6 @@
 
     <!-- 2. LAYAR KAMERA -->
     <section id="screen-camera" class="screen" aria-labelledby="camera-status-text">
-      <video id="camera-video" autoplay playsinline muted></video>
-
       <div id="camera-error-box" class="status-box hidden" role="alert">
         <p class="status-title">Kamera tidak dapat diakses</p>
         <p id="camera-error-msg"></p>
@@ -650,8 +593,8 @@
       </div>
 
       <div class="camera-layout">
-        <div id="camera-box" class="frame-live-stage">
-          <canvas id="camera-frame-canvas" aria-label="Pratinjau kamera dengan frame terpilih"></canvas>
+        <div id="camera-box" class="viewport-wrap">
+          <video id="camera-video" autoplay playsinline muted></video>
           <div id="countdown-overlay" class="countdown-overlay" aria-live="assertive">
             <span id="countdown-number" class="countdown-number"></span>
           </div>
@@ -662,14 +605,6 @@
           <div class="camera-header">
             <span id="camera-status-text" class="shot-counter" aria-live="polite">Siap memotret</span>
             <div id="progress-dots" class="progress-dots" aria-hidden="true"></div>
-          </div>
-
-          <div class="orientation-box">
-            <span class="orientation-label">Orientasi Kamera</span>
-            <div class="orientation-toggle" role="group" aria-label="Pilih orientasi kamera">
-              <button id="btn-orient-portrait" type="button" class="orient-btn" aria-pressed="false">Portrait</button>
-              <button id="btn-orient-landscape" type="button" class="orient-btn" aria-pressed="true">Landscape</button>
-            </div>
           </div>
 
           <div class="btn-stack">
@@ -737,11 +672,9 @@
     const COUNTDOWN_SECONDS = 3;
     const SCAN_TIMEOUT_SECONDS = 60;
 
-    // Konstanta ukuran foto (landscape 480x360, portrait 360x480) & jeda antar foto
-    const LANDSCAPE_W = 480;
-    const LANDSCAPE_H = 360;
-    const PORTRAIT_W = 360;
-    const PORTRAIT_H = 480;
+    // Konstanta ukuran foto & jeda antar foto
+    const PHOTO_W = 480;
+    const PHOTO_H = 360;
     const INTER_SHOT_DELAY_MS = 700;
     const CAMERA_TIMEOUT_MS = 10000;
     const LAYOUTS = [2, 3, 4, 6];
@@ -806,13 +739,9 @@
     const state = {
       frameId: FRAMES[0].id,
       layoutCount: 4,
-      cameraOrientation: 'landscape',
       photos: [],
-      capturedSlotImages: [],
-      activeCaptureIndex: 0,
       stripDataUrl: '',
       stream: null,
-      liveLoopId: null,
       isCapturing: false,
       captureRunId: 0,
       scanTimerId: null,
@@ -837,10 +766,7 @@
       cameraStatus: document.getElementById('camera-status-text'),
       progressDots: document.getElementById('progress-dots'),
       cameraBox: document.getElementById('camera-box'),
-      cameraFrameCanvas: document.getElementById('camera-frame-canvas'),
       video: document.getElementById('camera-video'),
-      btnOrientPortrait: document.getElementById('btn-orient-portrait'),
-      btnOrientLandscape: document.getElementById('btn-orient-landscape'),
       countdownOverlay: document.getElementById('countdown-overlay'),
       countdownNumber: document.getElementById('countdown-number'),
       flashOverlay: document.getElementById('flash-overlay'),
@@ -870,12 +796,6 @@
 
     function getSelectedFrame() {
       return FRAMES.find((f) => f.id === state.frameId) || FRAMES[0];
-    }
-
-    function getPhotoDimensions(orientation = state.cameraOrientation) {
-      return orientation === 'portrait'
-        ? { width: PORTRAIT_W, height: PORTRAIT_H }
-        : { width: LANDSCAPE_W, height: LANDSCAPE_H };
     }
 
     function getCaptureCount(layoutCount) {
@@ -940,7 +860,6 @@
     }
 
     function stopCamera() {
-      stopLiveFrameLoop();
       if (state.stream) {
         state.stream.getTracks().forEach((track) => track.stop());
         state.stream = null;
@@ -948,34 +867,6 @@
       if (el.video.srcObject) {
         el.video.srcObject = null;
       }
-    }
-
-    function updateOrientationButtons() {
-      const isPortrait = state.cameraOrientation === 'portrait';
-      el.btnOrientPortrait.setAttribute('aria-pressed', String(isPortrait));
-      el.btnOrientLandscape.setAttribute('aria-pressed', String(!isPortrait));
-      el.btnOrientPortrait.disabled = state.isCapturing;
-      el.btnOrientLandscape.disabled = state.isCapturing;
-    }
-
-    async function setCameraOrientation(nextOrientation) {
-      if (state.isCapturing || state.cameraOrientation === nextOrientation) return;
-      state.cameraOrientation = nextOrientation;
-      updateOrientationButtons();
-      await prepareCameraFrameTemplate();
-
-      const track = state.stream && state.stream.getVideoTracks()[0];
-      if (track && typeof track.applyConstraints === 'function') {
-        const target = nextOrientation === 'portrait'
-          ? { width: { ideal: 960 }, height: { ideal: 1280 } }
-          : { width: { ideal: 1280 }, height: { ideal: 960 } };
-        try {
-          await track.applyConstraints(target);
-        } catch (_) {
-          // Abaikan jika perangkat mengabaikan constraint; crop otomatis menyesuaikan rasio
-        }
-      }
-      renderFrameSelector();
     }
 
     function withTimeout(promise, ms, timeoutMsg) {
@@ -991,12 +882,8 @@
     }
 
     async function requestCameraStream(attemptId) {
-      const isPortrait = state.cameraOrientation === 'portrait';
-      const preferredSize = isPortrait
-        ? { width: { ideal: 960 }, height: { ideal: 1280 } }
-        : { width: { ideal: 1280 }, height: { ideal: 960 } };
       const attempts = [
-        { video: { facingMode: 'user', ...preferredSize }, audio: false },
+        { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false },
         { video: { facingMode: 'user' }, audio: false },
         { video: true, audio: false }
       ];
@@ -1027,15 +914,11 @@
     async function startCamera() {
       const attemptId = ++cameraAttemptId;
       stopCamera();
-      state.activeCaptureIndex = 0;
       el.cameraErrorBox.classList.add('hidden');
       el.cameraBox.classList.remove('hidden');
       el.btnCapture.disabled = true;
-      updateOrientationButtons();
       el.cameraStatus.textContent = 'Menyiapkan kamera…';
       renderProgressDots(0, false);
-      await prepareCameraFrameTemplate();
-      renderSingleLiveFrame();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showCameraError(
@@ -1074,7 +957,6 @@
         el.btnCapture.disabled = false;
         el.cameraStatus.textContent = `Siap memotret (${getCaptureCount(state.layoutCount)} foto)`;
         renderProgressDots(0, false);
-        startLiveFrameLoop();
         requestWakeLock();
         return true;
       } catch (err) {
@@ -1155,18 +1037,17 @@
 
     function captureMirroredPhoto() {
       const video = el.video;
-      const { width: pw, height: ph } = getPhotoDimensions();
-      const vw = video.videoWidth || pw;
-      const vh = video.videoHeight || ph;
+      const vw = video.videoWidth || PHOTO_W;
+      const vh = video.videoHeight || PHOTO_H;
 
       const offscreen = document.createElement('canvas');
-      offscreen.width = pw;
-      offscreen.height = ph;
+      offscreen.width = PHOTO_W;
+      offscreen.height = PHOTO_H;
       const ctx = offscreen.getContext('2d');
-      drawMirroredCenterCrop(ctx, video, vw, vh, 0, 0, pw, ph);
+      drawMirroredCenterCrop(ctx, video, vw, vh, 0, 0, PHOTO_W, PHOTO_H);
 
       const dataUrl = offscreen.toDataURL('image/jpeg', 0.9);
-      ctx.clearRect(0, 0, pw, ph);
+      ctx.clearRect(0, 0, PHOTO_W, PHOTO_H);
       offscreen.width = 0;
       offscreen.height = 0;
       return dataUrl;
@@ -1183,19 +1064,16 @@
       if (state.isCapturing || !state.stream) return;
       state.isCapturing = true;
       state.photos = [];
-      state.capturedSlotImages = [];
-      state.activeCaptureIndex = 0;
       const runId = ++state.captureRunId;
 
       el.btnCapture.disabled = true;
-      updateOrientationButtons();
+      el.btnStartCamera.disabled = true;
 
       const captureCount = getCaptureCount(state.layoutCount);
       try {
         for (let i = 0; i < captureCount; i++) {
           if (state.captureRunId !== runId) return;
 
-          state.activeCaptureIndex = i;
           el.cameraStatus.textContent = `Foto ${i + 1} dari ${captureCount}`;
           renderProgressDots(i, true);
 
@@ -1216,10 +1094,6 @@
 
           const shot = captureMirroredPhoto();
           state.photos.push(shot);
-          try {
-            state.capturedSlotImages[i] = await loadImage(shot);
-          } catch (_) {}
-          state.activeCaptureIndex = i + 1;
           renderProgressDots(i + 1, false);
           await triggerFlash();
 
@@ -1237,7 +1111,7 @@
           el.countdownOverlay.classList.remove('visible');
           el.countdownNumber.textContent = '';
           state.isCapturing = false;
-          updateOrientationButtons();
+          el.btnStartCamera.disabled = false;
         }
       }
     }
@@ -1635,34 +1509,33 @@
       });
     }
 
-    function computeStripLayout(layoutCount, orientation = state.cameraOrientation) {
-      const { width: photoW, height: photoH } = getPhotoDimensions(orientation);
+    function computeStripLayout(layoutCount) {
       const cols = layoutCount === 6 ? 2 : 1;
       const rows = layoutCount === 6 ? 3 : layoutCount;
       const padX = 44;
       const padTop = 104;
       const gap = 30;
       const footerH = 96;
-      const W = padX * 2 + cols * photoW + (cols - 1) * gap;
-      const H = padTop + rows * photoH + (rows - 1) * gap + footerH;
+      const W = padX * 2 + cols * PHOTO_W + (cols - 1) * gap;
+      const H = padTop + rows * PHOTO_H + (rows - 1) * gap + footerH;
 
       const slots = [];
       for (let i = 0; i < layoutCount; i++) {
         const col = i % cols;
         const row = Math.floor(i / cols);
         slots.push({
-          x: padX + col * (photoW + gap),
-          y: padTop + row * (photoH + gap),
-          w: photoW,
-          h: photoH
+          x: padX + col * (PHOTO_W + gap),
+          y: padTop + row * (PHOTO_H + gap),
+          w: PHOTO_W,
+          h: PHOTO_H
         });
       }
 
-      return { cols, rows, photoW, photoH, footerH, W, H, slots };
+      return { cols, rows, footerH, W, H, slots };
     }
 
-    function paintFrameTemplate(canvas, frame, layoutCount, orientation = state.cameraOrientation) {
-      const layout = computeStripLayout(layoutCount, orientation);
+    function paintFrameTemplate(canvas, frame, layoutCount) {
+      const layout = computeStripLayout(layoutCount);
       const { cols, footerH, W, H, slots } = layout;
 
       canvas.width = W;
@@ -1717,12 +1590,12 @@
       return layout;
     }
 
-    async function drawStrip(canvas, frame, photos, layoutCount, orientation = state.cameraOrientation) {
+    async function drawStrip(canvas, frame, photos, layoutCount) {
       if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (_) {}
       }
 
-      const { slots } = paintFrameTemplate(canvas, frame, layoutCount, orientation);
+      const { slots } = paintFrameTemplate(canvas, frame, layoutCount);
       const ctx = canvas.getContext('2d');
 
       // Gambar tiap slot + foto (atau placeholder untuk miniatur)
@@ -1744,84 +1617,9 @@
       });
     }
 
-    const frameTemplateCanvas = document.createElement('canvas');
-    let cachedCameraLayout = null;
-
-    async function prepareCameraFrameTemplate() {
-      if (document.fonts && document.fonts.ready) {
-        try { await document.fonts.ready; } catch (_) {}
-      }
-      const frame = getSelectedFrame();
-      cachedCameraLayout = paintFrameTemplate(
-        frameTemplateCanvas,
-        frame,
-        state.layoutCount,
-        state.cameraOrientation
-      );
-      el.cameraFrameCanvas.width = cachedCameraLayout.W;
-      el.cameraFrameCanvas.height = cachedCameraLayout.H;
-    }
-
-    function renderSingleLiveFrame() {
-      if (!cachedCameraLayout || !frameTemplateCanvas.width) return;
-      const ctx = el.cameraFrameCanvas.getContext('2d');
-      const frame = getSelectedFrame();
-      const video = el.video;
-      const hasVideo = Boolean(state.stream && video.readyState >= 2 && video.videoWidth > 0);
-
-      ctx.drawImage(frameTemplateCanvas, 0, 0);
-
-      cachedCameraLayout.slots.forEach((slot, idx) => {
-        const photoIdx = getSlotPhotoIndex(idx, state.layoutCount);
-        const capturedImg = state.capturedSlotImages[photoIdx];
-
-        ctx.save();
-        roundRectPath(ctx, slot.x, slot.y, slot.w, slot.h, 18);
-        ctx.clip();
-
-        if (capturedImg) {
-          ctx.drawImage(capturedImg, slot.x, slot.y, slot.w, slot.h);
-        } else if (photoIdx === state.activeCaptureIndex && hasVideo) {
-          drawMirroredCenterCrop(
-            ctx,
-            video,
-            video.videoWidth,
-            video.videoHeight,
-            slot.x,
-            slot.y,
-            slot.w,
-            slot.h
-          );
-        } else {
-          drawPlaceholderSlot(ctx, slot.x, slot.y, slot.w, slot.h, photoIdx, frame);
-        }
-        ctx.restore();
-      });
-    }
-
-    function startLiveFrameLoop() {
-      stopLiveFrameLoop();
-      const tick = () => {
-        if (!state.stream || !screens.camera.classList.contains('active')) {
-          state.liveLoopId = null;
-          return;
-        }
-        renderSingleLiveFrame();
-        state.liveLoopId = requestAnimationFrame(tick);
-      };
-      state.liveLoopId = requestAnimationFrame(tick);
-    }
-
-    function stopLiveFrameLoop() {
-      if (state.liveLoopId !== null) {
-        cancelAnimationFrame(state.liveLoopId);
-        state.liveLoopId = null;
-      }
-    }
-
     async function renderPreviewStrip() {
       const frame = getSelectedFrame();
-      await drawStrip(el.stripCanvas, frame, state.photos, state.layoutCount, state.cameraOrientation);
+      await drawStrip(el.stripCanvas, frame, state.photos, state.layoutCount);
       state.stripDataUrl = el.stripCanvas.toDataURL('image/jpeg', 0.9);
     }
 
@@ -2073,22 +1871,15 @@
     // PEMBERSIHAN MEMORI & RESET SESI
     // =========================================================
     function clearPhotosAndCanvases() {
-      stopLiveFrameLoop();
       state.photos.length = 0;
       state.photos = [];
-      state.capturedSlotImages = [];
-      state.activeCaptureIndex = 0;
       state.stripDataUrl = '';
-
-      [el.stripCanvas, el.cameraFrameCanvas, frameTemplateCanvas].forEach((canvas) => {
-        const ctx = canvas.getContext('2d');
-        if (ctx && canvas.width && canvas.height) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-        canvas.width = 0;
-        canvas.height = 0;
-      });
-      cachedCameraLayout = null;
+      const ctx = el.stripCanvas.getContext('2d');
+      if (ctx && el.stripCanvas.width && el.stripCanvas.height) {
+        ctx.clearRect(0, 0, el.stripCanvas.width, el.stripCanvas.height);
+      }
+      el.stripCanvas.width = 0;
+      el.stripCanvas.height = 0;
     }
 
     function resetSession() {
@@ -2097,7 +1888,6 @@
       stopCamera();
       clearSavedUi();
       clearPhotosAndCanvases();
-      updateOrientationButtons();
       showScreen('select');
     }
 
@@ -2127,7 +1917,6 @@
       el.btnStartCamera.disabled = false;
       stopCamera();
       clearPhotosAndCanvases();
-      updateOrientationButtons();
       showScreen('select');
     });
 
@@ -2146,14 +1935,6 @@
       stopCamera();
       showScreen('saved');
       uploadToDrive();
-    });
-
-    el.btnOrientPortrait.addEventListener('click', () => {
-      setCameraOrientation('portrait');
-    });
-
-    el.btnOrientLandscape.addEventListener('click', () => {
-      setCameraOrientation('landscape');
     });
 
     el.btnNewSession.addEventListener('click', resetSession);
@@ -2213,7 +1994,6 @@
     });
 
     // Inisialisasi awal
-    updateOrientationButtons();
     renderLayoutSelector();
     renderFrameSelector();
   </script>
