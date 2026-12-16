@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Photo Booth Imut</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --pink: #FF9EC4;
+      --pink-light: #FFD6E8;
+      --cream: #FFF5F9;
+      --pink-dark: #D63F7F;
+      --pink-deep: #B52B67;
+      --lilac: #E8D5FF;
+      --ink: #5B2340;
+      --white: #FFFFFF;
+      --shadow: 0 10px 26px rgba(214, 63, 127, 0.14);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 214, 232, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(232, 213, 255, 0.75) 0%, transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(255, 158, 196, 0.35) 0%, transparent 50%),
+        var(--cream);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 16px 14px 28px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .brand {
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--pink-light);
+      color: var(--pink-dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand h1 {
+      margin: 8px 0 4px;
+      font-size: 1.85rem;
+      line-height: 1.15;
+      color: var(--pink-dark);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--ink);
+      opacity: 0.86;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid var(--pink-light);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--pink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tombol & Fokus */
+    button, a.btn {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    button:focus-visible, a.btn:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid var(--pink-dark);
+      outline-offset: 3px;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--pink-dark), #EC5D99);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(214, 63, 127, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--pink-deep), var(--pink-dark));
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--pink-light);
+      color: var(--pink-dark);
+      border-color: var(--pink);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFC6DF;
+    }
+
+    .btn-soft {
+      width: 100%;
+      background: var(--cream);
+      color: var(--pink-dark);
+      border-color: var(--pink-light);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: var(--pink-light);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Layar Pilih: Grid Frame & Layout */
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .frame-card {
+      background: var(--cream);
+      border: 2px solid var(--pink-light);
+      border-radius: var(--radius-md);
+      padding: 10px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .frame-card[aria-pressed="true"] {
+      background: var(--pink-light);
+      border-color: var(--pink-dark);
+      box-shadow: 0 0 0 2px rgba(214, 63, 127, 0.18);
+    }
+
+    .frame-thumb {
+      width: 100%;
+      max-width: 120px;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .frame-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--pink-dark);
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .frame-caption {
+      font-size: 0.78rem;
+      color: var(--ink);
+      opacity: 0.78;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .layout-btn {
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 6px;
+      min-height: 58px;
+      border-radius: var(--radius-md);
+      background: var(--cream);
+      border: 2px solid var(--pink-light);
+      color: var(--pink-dark);
+    }
+
+    .layout-btn[aria-pressed="true"] {
+      background: var(--pink-dark);
+      border-color: var(--pink-dark);
+      color: var(--white);
+    }
+
+    .layout-num {
+      font-size: 1.2rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .layout-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      opacity: 0.92;
+    }
+
+    /* Layar Kamera */
+    .camera-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shot-counter {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--pink-dark);
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--pink-light);
+      border: 2px solid var(--pink);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .progress-dot.done {
+      background: var(--pink-dark);
+      border-color: var(--pink-dark);
+    }
+
+    .progress-dot.current {
+      background: var(--pink);
+      border-color: var(--pink-dark);
+      transform: scale(1.22);
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #2C1220;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 4px solid var(--pink-light);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    #camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(44, 18, 32, 0.25);
+      pointer-events: none;
+    }
+
+    .countdown-overlay.visible {
+      display: flex;
+    }
+
+    .countdown-number {
+      font-size: 5.5rem;
+      font-weight: 700;
+      color: var(--white);
+      text-shadow: 0 6px 24px rgba(214, 63, 127, 0.9), 0 2px 6px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.35s ease-out;
+    }
+
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease-out;
+    }
+
+    .flash-overlay.active {
+      opacity: 0.95;
+      transition: none;
+    }
+
+    .status-box {
+      background: var(--cream);
+      border: 2px dashed var(--pink);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-box p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .status-title {
+      font-weight: 700;
+      color: var(--pink-dark);
+      font-size: 1.05rem;
+    }
+
+    /* Layar Pratinjau */
+    .strip-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      border: 2px solid var(--pink-light);
+    }
+
+    #strip-canvas {
+      max-width: 100%;
+      max-height: 58vh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(91, 35, 64, 0.16);
+      display: block;
+    }
+
+    /* Layar Tersimpan */
+    .saved-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 5px solid var(--pink-light);
+      border-top-color: var(--pink-dark);
+      animation: spin 0.9s linear infinite;
+    }
+
+    .qr-card {
+      background: var(--white);
+      border: 3px solid var(--pink);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    #qr-container {
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qr-container img, #qr-container canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .qr-fallback {
+      word-break: break-all;
+      font-size: 0.9rem;
+      background: var(--cream);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--pink);
+      color: var(--pink-dark);
+      max-width: 100%;
+    }
+
+    .qr-fallback a {
+      color: var(--pink-dark);
+      font-weight: 600;
+    }
+
+    .scan-hint {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--pink-dark);
+    }
+
+    .timeout-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--lilac);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .timeout-pill strong {
+      color: var(--pink-dark);
+      font-size: 1.15rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .spinner {
+        animation: none;
+        border-top-color: var(--pink-dark);
+        border-right-color: var(--pink);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="brand">
+      <span class="brand-badge">Photo Booth Acara</span>
+      <h1>Foto Bareng Yuk!</h1>
+      <p>Pilih frame imut, pose bareng, lalu pindai QR untuk bawa pulang fotomu.</p>
+    </header>
+
+    <!-- 1. LAYAR PILIH -->
+    <section id="screen-select" class="screen active" aria-labelledby="select-heading">
+      <div>
+        <h2 id="select-heading" class="section-title">1. Pilih Frame</h2>
+        <div id="frame-grid" class="frame-grid" role="group" aria-label="Pilihan frame"></div>
+      </div>
+
+      <div>
+        <h2 class="section-title">2. Pilih Jumlah Foto</h2>
+        <div id="layout-grid" class="layout-grid" role="group" aria-label="Pilihan layout jumlah foto"></div>
+      </div>
+
+      <button id="btn-start-camera" type="button" class="btn-primary">Mulai kamera</button>
+    </section>
+
+    <!-- 2. LAYAR KAMERA -->
+    <section id="screen-camera" class="screen" aria-labelledby="camera-status-text">
+      <div class="camera-header">
+        <span id="camera-status-text" class="shot-counter" aria-live="polite">Siap memotret</span>
+        <div id="progress-dots" class="progress-dots" aria-hidden="true"></div>
+      </div>
+
+      <div id="camera-box" class="viewport-wrap">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <div id="countdown-overlay" class="countdown-overlay" aria-live="assertive">
+          <span id="countdown-number" class="countdown-number"></span>
+        </div>
+        <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+      </div>
+
+      <div id="camera-error-box" class="status-box hidden" role="alert">
+        <p class="status-title">Kamera tidak dapat diakses</p>
+        <p id="camera-error-msg"></p>
+        <button id="btn-retry-camera" type="button" class="btn-secondary">Coba lagi</button>
+      </div>
+
+      <div class="btn-stack">
+        <button id="btn-capture" type="button" class="btn-primary">Ambil foto</button>
+        <button id="btn-camera-back" type="button" class="btn-soft">Kembali</button>
+      </div>
+    </section>
+
+    <!-- 3. LAYAR PRATINJAU -->
+    <section id="screen-preview" class="screen" aria-labelledby="preview-heading">
+      <h2 id="preview-heading" class="section-title">Hasil Strip Foto Kamu</h2>
+      <div class="strip-stage">
+        <canvas id="strip-canvas" aria-label="Pratinjau strip foto"></canvas>
+      </div>
+      <div class="btn-stack">
+        <button id="btn-save-drive" type="button" class="btn-primary">Selesai dan simpan</button>
+        <button id="btn-retake" type="button" class="btn-secondary">Ulangi foto</button>
+        <button id="btn-change-layout" type="button" class="btn-soft">Ganti frame atau layout</button>
+      </div>
+    </section>
+
+    <!-- 4. LAYAR TERSIMPAN -->
+    <section id="screen-saved" class="screen" aria-labelledby="saved-heading">
+      <h2 id="saved-heading" class="section-title">Simpan &amp; Ambil Foto</h2>
+
+      <div id="save-loading" class="saved-center">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="scan-hint" role="status" aria-live="polite">Menyimpan ke Google Drive…</p>
+      </div>
+
+      <div id="save-success" class="saved-center hidden">
+        <div class="qr-card">
+          <div id="qr-container" aria-label="QR code menuju folder Google Drive"></div>
+          <div id="qr-fallback" class="qr-fallback hidden"></div>
+        </div>
+        <p class="scan-hint">Pindai dengan HP kamu untuk mengambil foto</p>
+        <div class="timeout-pill" aria-live="polite">
+          Reset otomatis dalam <strong id="scan-countdown">60</strong> detik
+        </div>
+        <button id="btn-new-session" type="button" class="btn-primary">Sesi baru</button>
+      </div>
+
+      <div id="save-error" class="status-box hidden" role="alert">
+        <p class="status-title">Gagal menyimpan ke Google Drive</p>
+        <p id="save-error-msg"></p>
+        <div class="btn-stack" style="width: 100%;">
+          <button id="btn-retry-upload" type="button" class="btn-primary">Coba lagi</button>
+          <button id="btn-download-strip" type="button" class="btn-secondary">Unduh strip</button>
+          <button id="btn-error-new-session" type="button" class="btn-soft">Sesi baru</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // KONFIGURASI UTAMA (ubah nilai di bawah sesuai kebutuhan)
+    // =========================================================
+    const DRIVE_URL = '';
+    const SECRET_TOKEN = 'tes';
+    const COUNTDOWN_SECONDS = 3;
+    const SCAN_TIMEOUT_SECONDS = 60;
+
+    // Konstanta ukuran foto & jeda antar foto
+    const PHOTO_W = 480;
+    const PHOTO_H = 360;
+    const INTER_SHOT_DELAY_MS = 700;
+    const CAMERA_TIMEOUT_MS = 10000;
+    const LAYOUTS = [2, 3, 4, 6];
+
+    // =========================================================
+    // DATA FRAME (tambah objek baru di sini untuk menambah frame)
+    // =========================================================
+    const FRAMES = [
+      {
+        id: 'strawberry',
+        name: 'Susu Stroberi',
+        caption: 'Berry Cute!',
+        bg: ['#FFD6E8', '#FFF5F9', '#FFD6E8'],
+        pattern: 'strawberry',
+        topDecor: 'berries',
+        betweenDecor: 'dots',
+        slotStyle: 'scallop',
+        accent: '#D63F7F',
+        textColor: '#D63F7F'
+      },
+      {
+        id: 'bunny',
+        name: 'Kelinci Manis',
+        caption: 'Hop Hop!',
+        bg: ['#FFD6E8', '#FFEAF3', '#FFD6E8'],
+        pattern: 'hearts',
+        topDecor: 'bunnyEars',
+        betweenDecor: 'hearts',
+        slotStyle: 'sticker',
+        accent: '#FF9EC4',
+        textColor: '#D63F7F'
+      },
+      {
+        id: 'clouds',
+        name: 'Awan Permen',
+        caption: 'Dreamy Day',
+        bg: ['#FFD6E8', '#F2E5FF', '#E8D5FF'],
+        pattern: 'sparkles',
+        topDecor: 'clouds',
+        betweenDecor: 'stars',
+        slotStyle: 'sticker',
+        accent: '#C9A7EB',
+        textColor: '#D63F7F'
+      },
+      {
+        id: 'gingham',
+        name: 'Pita Gingham',
+        caption: 'Cheese!',
+        bg: ['#FFF5F9', '#FFF5F9'],
+        pattern: 'gingham',
+        topDecor: 'bow',
+        betweenDecor: 'miniBows',
+        slotStyle: 'sticker',
+        accent: '#FF9EC4',
+        textColor: '#D63F7F'
+      }
+    ];
+
+    // =========================================================
+    // STATE APLIKASI (hanya di memori, tidak disimpan di storage)
+    // =========================================================
+    const state = {
+      frameId: FRAMES[0].id,
+      layoutCount: 4,
+      photos: [],
+      stripDataUrl: '',
+      stream: null,
+      isCapturing: false,
+      captureRunId: 0,
+      scanTimerId: null,
+      scanRemaining: SCAN_TIMEOUT_SECONDS,
+      wakeLock: null
+    };
+
+    // =========================================================
+    // ELEMEN DOM
+    // =========================================================
+    const screens = {
+      select: document.getElementById('screen-select'),
+      camera: document.getElementById('screen-camera'),
+      preview: document.getElementById('screen-preview'),
+      saved: document.getElementById('screen-saved')
+    };
+
+    const el = {
+      frameGrid: document.getElementById('frame-grid'),
+      layoutGrid: document.getElementById('layout-grid'),
+      btnStartCamera: document.getElementById('btn-start-camera'),
+      cameraStatus: document.getElementById('camera-status-text'),
+      progressDots: document.getElementById('progress-dots'),
+      cameraBox: document.getElementById('camera-box'),
+      video: document.getElementById('camera-video'),
+      countdownOverlay: document.getElementById('countdown-overlay'),
+      countdownNumber: document.getElementById('countdown-number'),
+      flashOverlay: document.getElementById('flash-overlay'),
+      cameraErrorBox: document.getElementById('camera-error-box'),
+      cameraErrorMsg: document.getElementById('camera-error-msg'),
+      btnRetryCamera: document.getElementById('btn-retry-camera'),
+      btnCapture: document.getElementById('btn-capture'),
+      btnCameraBack: document.getElementById('btn-camera-back'),
+      stripCanvas: document.getElementById('strip-canvas'),
+      btnSaveDrive: document.getElementById('btn-save-drive'),
+      btnRetake: document.getElementById('btn-retake'),
+      btnChangeLayout: document.getElementById('btn-change-layout'),
+      saveLoading: document.getElementById('save-loading'),
+      saveSuccess: document.getElementById('save-success'),
+      saveError: document.getElementById('save-error'),
+      saveErrorMsg: document.getElementById('save-error-msg'),
+      qrContainer: document.getElementById('qr-container'),
+      qrFallback: document.getElementById('qr-fallback'),
+      scanCountdown: document.getElementById('scan-countdown'),
+      btnNewSession: document.getElementById('btn-new-session'),
+      btnRetryUpload: document.getElementById('btn-retry-upload'),
+      btnDownloadStrip: document.getElementById('btn-download-strip'),
+      btnErrorNewSession: document.getElementById('btn-error-new-session')
+    };
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function getSelectedFrame() {
+      return FRAMES.find((f) => f.id === state.frameId) || FRAMES[0];
+    }
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, node]) => {
+        node.classList.toggle('active', key === name);
+      });
+    }
+
+    function formatIndonesianDate(date) {
+      return new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(date);
+    }
+
+    function formatSessionFolderName(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return (
+        'booth-' +
+        date.getFullYear() + '-' +
+        pad(date.getMonth() + 1) + '-' +
+        pad(date.getDate()) + '-' +
+        pad(date.getHours()) + '-' +
+        pad(date.getMinutes()) + '-' +
+        pad(date.getSeconds())
+      );
+    }
+
+    function sleep(ms, runId) {
+      return new Promise((resolve) => {
+        const timer = setTimeout(resolve, ms);
+        if (runId !== undefined) {
+          const check = setInterval(() => {
+            if (state.captureRunId !== runId) {
+              clearTimeout(timer);
+              clearInterval(check);
+              resolve();
+            }
+          }, 60);
+          setTimeout(() => clearInterval(check), ms + 20);
+        }
+      });
+    }
+
+    // =========================================================
+    // WAKE LOCK & KAMERA
+    // =========================================================
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator) || state.wakeLock) return;
+      try {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        state.wakeLock.addEventListener('release', () => {
+          state.wakeLock = null;
+        });
+      } catch (_) {
+        // Abaikan jika perangkat/browser tidak mendukung atau menolak wake lock
+      }
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach((track) => track.stop());
+        state.stream = null;
+      }
+      if (el.video.srcObject) {
+        el.video.srcObject = null;
+      }
+    }
+
+    function withTimeout(promise, ms, timeoutMsg) {
+      let timerId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => {
+          const err = new Error(timeoutMsg);
+          err.name = 'CameraTimeoutError';
+          reject(err);
+        }, ms);
+      });
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
+    }
+
+    async function requestCameraStream(attemptId) {
+      const attempts = [
+        { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false },
+        { video: { facingMode: 'user' }, audio: false },
+        { video: true, audio: false }
+      ];
+      let lastErr;
+      for (const constraints of attempts) {
+        if (attemptId !== cameraAttemptId || !screens.camera.classList.contains('active')) {
+          return null;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          if (attemptId !== cameraAttemptId || !screens.camera.classList.contains('active')) {
+            stream.getTracks().forEach((track) => track.stop());
+            return null;
+          }
+          return stream;
+        } catch (err) {
+          lastErr = err;
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            throw err;
+          }
+        }
+      }
+      throw lastErr;
+    }
+
+    let cameraAttemptId = 0;
+
+    async function startCamera() {
+      const attemptId = ++cameraAttemptId;
+      stopCamera();
+      el.cameraErrorBox.classList.add('hidden');
+      el.cameraBox.classList.remove('hidden');
+      el.btnCapture.disabled = true;
+      el.cameraStatus.textContent = 'Menyiapkan kamera…';
+      renderProgressDots(0, false);
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraError(
+          'Browser ini tidak mendukung akses kamera atau halaman tidak dibuka melalui HTTPS. Buka halaman lewat alamat HTTPS yang aman.'
+        );
+        return false;
+      }
+
+      let acquiredStream = null;
+      try {
+        acquiredStream = await withTimeout(
+          requestCameraStream(attemptId),
+          CAMERA_TIMEOUT_MS,
+          'Kamera terlalu lama merespons.'
+        );
+
+        if (!acquiredStream || attemptId !== cameraAttemptId || !screens.camera.classList.contains('active')) {
+          if (acquiredStream) acquiredStream.getTracks().forEach((track) => track.stop());
+          return false;
+        }
+
+        state.stream = acquiredStream;
+        el.video.srcObject = acquiredStream;
+
+        await withTimeout(
+          el.video.play(),
+          CAMERA_TIMEOUT_MS,
+          'Pratinjau video kamera tidak merespons.'
+        );
+
+        if (attemptId !== cameraAttemptId || !screens.camera.classList.contains('active')) {
+          stopCamera();
+          return false;
+        }
+
+        el.btnCapture.disabled = false;
+        el.cameraStatus.textContent = `Siap memotret (${state.layoutCount} foto)`;
+        renderProgressDots(0, false);
+        requestWakeLock();
+        return true;
+      } catch (err) {
+        if (err && err.name === 'CameraTimeoutError') {
+          cameraAttemptId += 1;
+        }
+        if (acquiredStream && !state.stream) {
+          acquiredStream.getTracks().forEach((track) => track.stop());
+        }
+        showCameraError(describeCameraError(err));
+        return false;
+      }
+    }
+
+    function describeCameraError(err) {
+      const name = err && err.name ? err.name : '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        return 'Izin kamera ditolak. Ketuk ikon gembok atau kamera di bilah alamat browser, ubah izin Kamera menjadi "Izinkan", lalu tekan Coba lagi.';
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return 'Kamera depan tidak ditemukan di perangkat ini. Pastikan perangkat memiliki kamera yang berfungsi lalu tekan Coba lagi.';
+      }
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        return 'Kamera sedang dipakai aplikasi lain atau driver kamera bermasalah. Tutup aplikasi lain lalu tekan Coba lagi.';
+      }
+      if (name === 'CameraTimeoutError') {
+        return 'Kamera atau driver grafis perangkat tidak merespons (timeout). Tutup tab/aplikasi berat lain, muat ulang halaman, atau coba matikan Hardware Acceleration di pengaturan browser jika memakai laptop.';
+      }
+      return 'Terjadi kendala saat membuka kamera. Pastikan izin kamera aktif dan halaman dibuka lewat HTTPS.';
+    }
+
+    function showCameraError(message) {
+      stopCamera();
+      el.cameraBox.classList.add('hidden');
+      el.cameraErrorMsg.textContent = message;
+      el.cameraErrorBox.classList.remove('hidden');
+      el.btnCapture.disabled = true;
+      el.cameraStatus.textContent = 'Kamera belum aktif';
+    }
+
+    function renderProgressDots(completedCount, isActive) {
+      el.progressDots.innerHTML = '';
+      for (let i = 0; i < state.layoutCount; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'progress-dot';
+        if (i < completedCount) {
+          dot.classList.add('done');
+        } else if (isActive && i === completedCount) {
+          dot.classList.add('current');
+        }
+        el.progressDots.appendChild(dot);
+      }
+    }
+
+    function captureMirroredPhoto() {
+      const video = el.video;
+      const vw = video.videoWidth || PHOTO_W;
+      const vh = video.videoHeight || PHOTO_H;
+
+      const srcAspect = vw / vh;
+      const dstAspect = PHOTO_W / PHOTO_H;
+      let sx = 0;
+      let sy = 0;
+      let sw = vw;
+      let sh = vh;
+
+      if (srcAspect > dstAspect) {
+        sw = vh * dstAspect;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / dstAspect;
+        sy = (vh - sh) / 2;
+      }
+
+      const offscreen = document.createElement('canvas');
+      offscreen.width = PHOTO_W;
+      offscreen.height = PHOTO_H;
+      const ctx = offscreen.getContext('2d');
+      ctx.save();
+      ctx.translate(PHOTO_W, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, PHOTO_W, PHOTO_H);
+      ctx.restore();
+
+      const dataUrl = offscreen.toDataURL('image/jpeg', 0.9);
+      ctx.clearRect(0, 0, PHOTO_W, PHOTO_H);
+      offscreen.width = 0;
+      offscreen.height = 0;
+      return dataUrl;
+    }
+
+    async function triggerFlash() {
+      if (reducedMotionQuery.matches) return;
+      el.flashOverlay.classList.add('active');
+      await sleep(90);
+      el.flashOverlay.classList.remove('active');
+    }
+
+    async function runCaptureSequence() {
+      if (state.isCapturing || !state.stream) return;
+      state.isCapturing = true;
+      state.photos = [];
+      const runId = ++state.captureRunId;
+
+      el.btnCapture.disabled = true;
+      el.btnStartCamera.disabled = true;
+
+      try {
+        for (let i = 0; i < state.layoutCount; i++) {
+          if (state.captureRunId !== runId) return;
+
+          el.cameraStatus.textContent = `Foto ${i + 1} dari ${state.layoutCount}`;
+          renderProgressDots(i, true);
+
+          el.countdownOverlay.classList.add('visible');
+          for (let sec = COUNTDOWN_SECONDS; sec >= 1; sec--) {
+            if (state.captureRunId !== runId) return;
+            el.countdownNumber.textContent = String(sec);
+            // Re-trigger animasi angka hitung mundur
+            el.countdownNumber.style.animation = 'none';
+            void el.countdownNumber.offsetWidth;
+            el.countdownNumber.style.animation = '';
+            await sleep(1000, runId);
+          }
+          if (state.captureRunId !== runId) return;
+
+          el.countdownOverlay.classList.remove('visible');
+          el.countdownNumber.textContent = '';
+
+          const shot = captureMirroredPhoto();
+          state.photos.push(shot);
+          renderProgressDots(i + 1, false);
+          await triggerFlash();
+
+          if (i < state.layoutCount - 1) {
+            await sleep(INTER_SHOT_DELAY_MS, runId);
+          }
+        }
+
+        if (state.captureRunId !== runId) return;
+        stopCamera();
+        await renderPreviewStrip();
+        showScreen('preview');
+      } finally {
+        if (state.captureRunId === runId) {
+          el.countdownOverlay.classList.remove('visible');
+          el.countdownNumber.textContent = '';
+          state.isCapturing = false;
+          el.btnStartCamera.disabled = false;
+        }
+      }
+    }
+
+    // =========================================================
+    // PENGGAMBARAN STRIP & FRAME DI CANVAS (1 FUNGSI GAMBAR)
+    // =========================================================
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawHeart(ctx, cx, cy, size, fill, stroke) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.35);
+      ctx.bezierCurveTo(size * 0.65, -size * 0.35, size * 1.1, size * 0.35, 0, size * 0.95);
+      ctx.bezierCurveTo(-size * 1.1, size * 0.35, -size * 0.65, -size * 0.35, 0, size * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.lineWidth = Math.max(1.5, size * 0.12);
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSparkle(ctx, cx, cy, r, fill) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const angle = (i * Math.PI) / 2;
+        ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+        ctx.lineTo(Math.cos(angle + Math.PI / 4) * (r * 0.32), Math.sin(angle + Math.PI / 4) * (r * 0.32));
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStar(ctx, cx, cy, outerR, fill) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : outerR * 0.45;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStrawberry(ctx, cx, cy, size, rotation = 0) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+      // Badan stroberi
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.45);
+      ctx.bezierCurveTo(size * 0.85, -size * 0.45, size * 0.65, size * 0.75, 0, size * 0.9);
+      ctx.bezierCurveTo(-size * 0.65, size * 0.75, -size * 0.85, -size * 0.45, 0, -size * 0.45);
+      ctx.closePath();
+      ctx.fillStyle = '#FF5C8D';
+      ctx.fill();
+      // Biji kecil
+      ctx.fillStyle = '#FFF5F9';
+      const seeds = [
+        [-0.22, -0.05], [0.22, -0.05], [0, 0.18], [-0.18, 0.42], [0.18, 0.42]
+      ];
+      seeds.forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(sx * size, sy * size, Math.max(1.2, size * 0.06), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Daun hijau imut
+      ctx.fillStyle = '#7ED99C';
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.ellipse(i * size * 0.22, -size * 0.52, size * 0.24, size * 0.13, i * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawCloud(ctx, cx, cy, scale, fill) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = fill;
+      const puffs = [
+        [-28, 8, 22], [0, -4, 30], [30, 8, 22], [0, 14, 24]
+      ];
+      ctx.beginPath();
+      puffs.forEach(([px, py, pr]) => {
+        ctx.moveTo(px * scale + pr * scale, py * scale);
+        ctx.arc(px * scale, py * scale, pr * scale, 0, Math.PI * 2);
+      });
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRibbonBow(ctx, cx, cy, scale, mainColor, accentColor) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      // Pita menjuntai
+      ctx.fillStyle = mainColor;
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(-6, 6);
+      ctx.lineTo(-34, 46);
+      ctx.lineTo(-16, 40);
+      ctx.lineTo(-4, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(6, 6);
+      ctx.lineTo(34, 46);
+      ctx.lineTo(16, 40);
+      ctx.lineTo(4, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sayap pita kiri & kanan
+      [-1, 1].forEach((dir) => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(dir * 26, -34, dir * 64, -18, dir * 50, 14);
+        ctx.bezierCurveTo(dir * 38, 30, dir * 14, 14, 0, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Simpul tengah
+      ctx.beginPath();
+      ctx.arc(0, 2, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFD6E8';
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const PATTERN_PAINTERS = {
+      strawberry(ctx, W, H) {
+        const step = 92;
+        for (let y = 38; y < H; y += step) {
+          for (let x = 36; x < W; x += step) {
+            const offset = ((Math.round(y / step) % 2) * step) / 2;
+            const px = x + offset;
+            if (px < W + 20) {
+              drawStrawberry(ctx, px, y, 16, ((x + y) % 3 - 1) * 0.2);
+            }
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.beginPath();
+            ctx.arc(x + 22, y + 40, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      },
+      hearts(ctx, W, H) {
+        const step = 88;
+        for (let y = 40; y < H; y += step) {
+          for (let x = 42; x < W; x += step) {
+            const offset = ((Math.round(y / step) % 2) * step) / 2;
+            drawHeart(ctx, x + offset, y, 13, 'rgba(255, 158, 196, 0.35)');
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.beginPath();
+            ctx.arc(x + 18, y + 42, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      },
+      sparkles(ctx, W, H) {
+        const step = 96;
+        for (let y = 45; y < H; y += step) {
+          for (let x = 40; x < W; x += step) {
+            const offset = ((Math.round(y / step) % 2) * step) / 2;
+            drawSparkle(ctx, x + offset, y, 13, 'rgba(255, 255, 255, 0.85)');
+            drawStar(ctx, x + 28, y + 48, 8, 'rgba(255, 158, 196, 0.45)');
+          }
+        }
+      },
+      gingham(ctx, W, H) {
+        const size = 38;
+        ctx.fillStyle = 'rgba(255, 158, 196, 0.24)';
+        for (let y = 0; y < H; y += size * 2) {
+          ctx.fillRect(0, y, W, size);
+        }
+        for (let x = 0; x < W; x += size * 2) {
+          ctx.fillRect(x, 0, size, H);
+        }
+        ctx.fillStyle = 'rgba(255, 214, 232, 0.32)';
+        for (let y = size; y < H; y += size * 2) {
+          for (let x = size; x < W; x += size * 2) {
+            ctx.fillRect(x, y, size, size);
+          }
+        }
+      }
+    };
+
+    const TOP_DECOR_PAINTERS = {
+      berries(ctx, W) {
+        drawStrawberry(ctx, 76, 48, 22, -0.22);
+        drawStrawberry(ctx, W - 76, 48, 22, 0.22);
+        ctx.fillStyle = '#D63F7F';
+        ctx.font = '700 26px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♡ SUSU STROBERI ♡', W / 2, 50);
+      },
+      bunnyEars(ctx, W) {
+        const cx = W / 2;
+        [-36, 36].forEach((dx, idx) => {
+          ctx.save();
+          ctx.translate(cx + dx, 62);
+          ctx.rotate(idx === 0 ? -0.14 : 0.14);
+          // Telinga luar
+          ctx.beginPath();
+          ctx.ellipse(0, -12, 21, 38, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FF9EC4';
+          ctx.stroke();
+          // Telinga dalam
+          ctx.beginPath();
+          ctx.ellipse(0, -10, 10, 23, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFD6E8';
+          ctx.fill();
+          ctx.restore();
+        });
+        drawHeart(ctx, cx, 60, 12, '#D63F7F');
+      },
+      clouds(ctx, W) {
+        drawCloud(ctx, 88, 52, 0.85, 'rgba(255, 255, 255, 0.95)');
+        drawCloud(ctx, W - 88, 52, 0.85, 'rgba(255, 255, 255, 0.95)');
+        drawSparkle(ctx, W / 2, 48, 16, '#FFFFFF');
+        drawStar(ctx, W / 2 - 48, 44, 10, '#FF9EC4');
+        drawStar(ctx, W / 2 + 48, 44, 10, '#FF9EC4');
+      },
+      bow(ctx, W) {
+        drawRibbonBow(ctx, 88, 50, 0.95, '#FF9EC4', '#D63F7F');
+        drawRibbonBow(ctx, W - 88, 50, 0.72, '#FFD6E8', '#D63F7F');
+      }
+    };
+
+    function getVerticalGapCenters(slots, cols) {
+      const centers = [];
+      for (let i = 0; i + cols < slots.length; i++) {
+        const cur = slots[i];
+        const below = slots[i + cols];
+        centers.push({
+          cx: cur.x + cur.w / 2,
+          midY: (cur.y + cur.h + below.y) / 2
+        });
+      }
+      return centers;
+    }
+
+    const BETWEEN_DECOR_PAINTERS = {
+      dots(ctx, slots, cols) {
+        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
+          [-60, 0, 60].forEach((dx) => {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(cx + dx, midY, 5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+      },
+      hearts(ctx, slots, cols) {
+        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
+          const y = midY - 5;
+          drawHeart(ctx, cx - 54, y, 9, '#D63F7F');
+          drawHeart(ctx, cx, y, 10, '#FF9EC4', '#FFFFFF');
+          drawHeart(ctx, cx + 54, y, 9, '#D63F7F');
+        });
+      },
+      stars(ctx, slots, cols) {
+        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
+          drawSparkle(ctx, cx - 56, midY, 9, '#FFFFFF');
+          drawStar(ctx, cx, midY, 9, '#FF9EC4');
+          drawSparkle(ctx, cx + 56, midY, 9, '#FFFFFF');
+        });
+      },
+      miniBows(ctx, slots, cols) {
+        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
+          drawHeart(ctx, cx - 44, midY - 4, 8, '#FFD6E8', '#D63F7F');
+          drawHeart(ctx, cx, midY - 4, 9, '#FF9EC4', '#D63F7F');
+          drawHeart(ctx, cx + 44, midY - 4, 8, '#FFD6E8', '#D63F7F');
+        });
+      }
+    };
+
+    function drawSlotBorder(ctx, x, y, w, h, slotStyle) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(214, 63, 127, 0.2)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#FFFFFF';
+
+      if (slotStyle === 'scallop') {
+        // Bingkai bergelombang putih (scalloped) di sekeliling foto
+        const pad = 12;
+        const r = 13;
+        const left = x - pad;
+        const top = y - pad;
+        const bw = w + pad * 2;
+        const bh = h + pad * 2;
+
+        roundRectPath(ctx, left, top, bw, bh, 20);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        const countX = Math.max(8, Math.round(bw / 22));
+        const countY = Math.max(6, Math.round(bh / 22));
+        for (let i = 0; i <= countX; i++) {
+          const px = left + (bw * i) / countX;
+          ctx.beginPath();
+          ctx.arc(px, top, r, 0, Math.PI * 2);
+          ctx.arc(px, top + bh, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let j = 0; j <= countY; j++) {
+          const py = top + (bh * j) / countY;
+          ctx.beginPath();
+          ctx.arc(left, py, r, 0, Math.PI * 2);
+          ctx.arc(left + bw, py, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Bingkai stiker putih tebal membulat
+        const pad = 12;
+        roundRectPath(ctx, x - pad, y - pad, w + pad * 2, h + pad * 2, 28);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPlaceholderSlot(ctx, x, y, w, h, index, frame) {
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      grad.addColorStop(0, '#FFF5F9');
+      grad.addColorStop(1, frame.bg[0]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      ctx.fillStyle = 'rgba(214, 63, 127, 0.22)';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 18, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 72, 68, 46, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#D63F7F';
+      ctx.font = '600 28px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`Foto ${index + 1}`, cx, cy + 95);
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function drawStrip(canvas, frame, photos, layoutCount, dateText) {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+
+      const cols = layoutCount === 6 ? 2 : 1;
+      const rows = layoutCount === 6 ? 3 : layoutCount;
+      const padX = 44;
+      const padTop = 104;
+      const gap = 30;
+      const footerH = 114;
+
+      const W = padX * 2 + cols * PHOTO_W + (cols - 1) * gap;
+      const H = padTop + rows * PHOTO_H + (rows - 1) * gap + footerH;
+
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Latar gradasi
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      frame.bg.forEach((color, idx) => {
+        grad.addColorStop(idx / Math.max(1, frame.bg.length - 1), color);
+      });
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Pola latar
+      const paintPattern = PATTERN_PAINTERS[frame.pattern];
+      if (paintPattern) paintPattern(ctx, W, H);
+
+      // 3. Dekorasi atas strip
+      const paintTop = TOP_DECOR_PAINTERS[frame.topDecor];
+      if (paintTop) paintTop(ctx, W);
+
+      // 4. Hitung koordinat slot foto
+      const slots = [];
+      for (let i = 0; i < layoutCount; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        slots.push({
+          x: padX + col * (PHOTO_W + gap),
+          y: padTop + row * (PHOTO_H + gap),
+          w: PHOTO_W,
+          h: PHOTO_H
+        });
+      }
+
+      // 5. Dekorasi di sela foto
+      const paintBetween = BETWEEN_DECOR_PAINTERS[frame.betweenDecor];
+      if (paintBetween) paintBetween(ctx, slots, cols);
+
+      // 6. Gambar tiap slot + foto (atau placeholder untuk miniatur)
+      const loadedImages = photos && photos.length
+        ? await Promise.all(photos.map((src) => loadImage(src)))
+        : [];
+
+      slots.forEach((slot, idx) => {
+        drawSlotBorder(ctx, slot.x, slot.y, slot.w, slot.h, frame.slotStyle);
+        ctx.save();
+        roundRectPath(ctx, slot.x, slot.y, slot.w, slot.h, 18);
+        ctx.clip();
+        if (loadedImages[idx]) {
+          ctx.drawImage(loadedImages[idx], slot.x, slot.y, slot.w, slot.h);
+        } else {
+          drawPlaceholderSlot(ctx, slot.x, slot.y, slot.w, slot.h, idx, frame);
+        }
+        ctx.restore();
+      });
+
+      // 7. Area footer (caption frame + tanggal Indonesia)
+      const footerTop = H - footerH + 14;
+      const pillW = Math.min(W - 76, 450);
+      const pillX = (W - pillW) / 2;
+      ctx.save();
+      roundRectPath(ctx, pillX, footerTop, pillW, 74, 37);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = frame.accent;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = frame.textColor;
+      ctx.font = '700 28px Fredoka, sans-serif';
+      ctx.fillText(frame.caption, W / 2, footerTop + 26);
+
+      ctx.fillStyle = '#7C3A5A';
+      ctx.font = '500 19px Fredoka, sans-serif';
+      ctx.fillText(dateText, W / 2, footerTop + 54);
+      ctx.restore();
+    }
+
+    async function renderPreviewStrip() {
+      const frame = getSelectedFrame();
+      const dateText = formatIndonesianDate(new Date());
+      await drawStrip(el.stripCanvas, frame, state.photos, state.layoutCount, dateText);
+      state.stripDataUrl = el.stripCanvas.toDataURL('image/jpeg', 0.9);
+    }
+
+    // =========================================================
+    // RENDER PILIHAN FRAME & LAYOUT (LAYAR PILIH)
+    // =========================================================
+    let thumbRenderId = 0;
+
+    async function renderFrameSelector() {
+      const renderId = ++thumbRenderId;
+      const dateText = formatIndonesianDate(new Date());
+
+      if (el.frameGrid.children.length === 0) {
+        FRAMES.forEach((frame) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'frame-card';
+          btn.dataset.frameId = frame.id;
+          btn.setAttribute('aria-pressed', String(frame.id === state.frameId));
+
+          const img = document.createElement('img');
+          img.className = 'frame-thumb';
+          img.alt = `Miniatur frame ${frame.name}`;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'frame-name';
+          nameSpan.textContent = frame.name;
+
+          const capSpan = document.createElement('span');
+          capSpan.className = 'frame-caption';
+          capSpan.textContent = frame.caption;
+
+          btn.append(img, nameSpan, capSpan);
+          btn.addEventListener('click', () => {
+            state.frameId = frame.id;
+            updateFrameButtons();
+          });
+          el.frameGrid.appendChild(btn);
+        });
+      }
+
+      for (const frame of FRAMES) {
+        if (renderId !== thumbRenderId) return;
+        const thumbCanvas = document.createElement('canvas');
+        await drawStrip(thumbCanvas, frame, [], state.layoutCount, dateText);
+        if (renderId !== thumbRenderId) {
+          thumbCanvas.width = 0;
+          thumbCanvas.height = 0;
+          return;
+        }
+        const img = el.frameGrid.querySelector(`[data-frame-id="${frame.id}"] .frame-thumb`);
+        if (img) {
+          img.src = thumbCanvas.toDataURL('image/jpeg', 0.82);
+        }
+        thumbCanvas.width = 0;
+        thumbCanvas.height = 0;
+      }
+    }
+
+    function updateFrameButtons() {
+      el.frameGrid.querySelectorAll('.frame-card').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.frameId === state.frameId));
+      });
+    }
+
+    function renderLayoutSelector() {
+      el.layoutGrid.innerHTML = '';
+      LAYOUTS.forEach((count) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'layout-btn';
+        btn.dataset.count = String(count);
+        btn.setAttribute('aria-pressed', String(count === state.layoutCount));
+
+        const num = document.createElement('span');
+        num.className = 'layout-num';
+        num.textContent = String(count);
+
+        const sub = document.createElement('span');
+        sub.className = 'layout-sub';
+        sub.textContent = count === 6 ? '2×3 Foto' : 'Foto';
+
+        btn.append(num, sub);
+        btn.addEventListener('click', () => {
+          state.layoutCount = count;
+          updateLayoutButtons();
+          renderFrameSelector();
+        });
+        el.layoutGrid.appendChild(btn);
+      });
+    }
+
+    function updateLayoutButtons() {
+      el.layoutGrid.querySelectorAll('.layout-btn').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.count) === state.layoutCount));
+      });
+    }
+
+    // =========================================================
+    // UPLOAD KE GOOGLE DRIVE & QR CODE (LAYAR TERSIMPAN)
+    // =========================================================
+    function clearSavedUi() {
+      if (state.scanTimerId) {
+        clearInterval(state.scanTimerId);
+        state.scanTimerId = null;
+      }
+      el.qrContainer.innerHTML = '';
+      el.qrContainer.classList.remove('hidden');
+      el.qrFallback.innerHTML = '';
+      el.qrFallback.classList.add('hidden');
+    }
+
+    function renderQrOrFallback(url) {
+      el.qrContainer.innerHTML = '';
+      el.qrFallback.innerHTML = '';
+      el.qrFallback.classList.add('hidden');
+
+      if (typeof window.QRCode === 'function') {
+        try {
+          new window.QRCode(el.qrContainer, {
+            text: url,
+            width: 220,
+            height: 220,
+            colorDark: '#2D0A1B',
+            colorLight: '#FFFFFF',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (_) {
+          // Lanjut ke fallback teks biasa jika gagal menggambar QR
+        }
+      }
+
+      el.qrContainer.classList.add('hidden');
+      el.qrFallback.classList.remove('hidden');
+      const label = document.createElement('div');
+      label.textContent = 'Link folder Google Drive:';
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = url;
+      el.qrFallback.append(label, link);
+    }
+
+    function startScanCountdown() {
+      state.scanRemaining = SCAN_TIMEOUT_SECONDS;
+      el.scanCountdown.textContent = String(state.scanRemaining);
+
+      if (state.scanTimerId) clearInterval(state.scanTimerId);
+      state.scanTimerId = setInterval(() => {
+        state.scanRemaining -= 1;
+        el.scanCountdown.textContent = String(Math.max(0, state.scanRemaining));
+        if (state.scanRemaining <= 0) {
+          resetSession();
+        }
+      }, 1000);
+    }
+
+    async function uploadToDrive() {
+      clearSavedUi();
+      el.saveLoading.classList.remove('hidden');
+      el.saveSuccess.classList.add('hidden');
+      el.saveError.classList.add('hidden');
+
+      if (!DRIVE_URL || DRIVE_URL.includes('PASTE_URL_WEB_APP')) {
+        showUploadError(
+          'URL Google Apps Script belum dipasang di konstanta DRIVE_URL pada file index.html. Kamu tetap bisa mengunduh strip sebagai cadangan.'
+        );
+        return;
+      }
+
+      if (!navigator.onLine) {
+        showUploadError(
+          'Perangkat sedang offline (tidak ada koneksi internet). Sambungkan ke internet lalu tekan Coba lagi, atau unduh strip dulu.'
+        );
+        return;
+      }
+
+      const files = [
+        { name: 'strip.jpg', data: state.stripDataUrl },
+        ...state.photos.map((data, idx) => ({
+          name: `foto-${idx + 1}.jpg`,
+          data
+        }))
+      ];
+
+      const payload = {
+        token: SECRET_TOKEN,
+        session: formatSessionFolderName(new Date()),
+        files
+      };
+
+      try {
+        const response = await fetch(DRIVE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server merespons dengan status ${response.status}.`);
+        }
+
+        const result = await response.json();
+        if (!result || !result.ok || !result.url) {
+          throw new Error(
+            (result && result.error) || 'Respons server tidak valid saat menyimpan ke Drive.'
+          );
+        }
+
+        el.saveLoading.classList.add('hidden');
+        el.saveSuccess.classList.remove('hidden');
+        renderQrOrFallback(result.url);
+        startScanCountdown();
+      } catch (err) {
+        showUploadError(
+          err && err.message
+            ? `Gagal mengunggah foto: ${err.message}`
+            : 'Terjadi kesalahan jaringan saat menghubungi Google Drive.'
+        );
+      }
+    }
+
+    function showUploadError(message) {
+      el.saveLoading.classList.add('hidden');
+      el.saveSuccess.classList.add('hidden');
+      el.saveErrorMsg.textContent = message;
+      el.saveError.classList.remove('hidden');
+    }
+
+    function downloadStripFallback() {
+      if (!state.stripDataUrl) return;
+      const a = document.createElement('a');
+      a.href = state.stripDataUrl;
+      a.download = `${formatSessionFolderName(new Date())}-strip.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // =========================================================
+    // PEMBERSIHAN MEMORI & RESET SESI
+    // =========================================================
+    function clearPhotosAndCanvases() {
+      state.photos.length = 0;
+      state.photos = [];
+      state.stripDataUrl = '';
+      const ctx = el.stripCanvas.getContext('2d');
+      if (ctx && el.stripCanvas.width && el.stripCanvas.height) {
+        ctx.clearRect(0, 0, el.stripCanvas.width, el.stripCanvas.height);
+      }
+      el.stripCanvas.width = 0;
+      el.stripCanvas.height = 0;
+    }
+
+    function resetSession() {
+      state.captureRunId += 1;
+      state.isCapturing = false;
+      stopCamera();
+      clearSavedUi();
+      clearPhotosAndCanvases();
+      showScreen('select');
+    }
+
+    // =========================================================
+    // EVENT LISTENERS
+    // =========================================================
+    el.btnStartCamera.addEventListener('click', async () => {
+      clearPhotosAndCanvases();
+      requestWakeLock();
+      showScreen('camera');
+      await startCamera();
+    });
+
+    el.btnRetryCamera.addEventListener('click', () => {
+      startCamera();
+    });
+
+    el.btnCapture.addEventListener('click', () => {
+      runCaptureSequence();
+    });
+
+    el.btnCameraBack.addEventListener('click', () => {
+      state.captureRunId += 1;
+      state.isCapturing = false;
+      el.countdownOverlay.classList.remove('visible');
+      el.countdownNumber.textContent = '';
+      el.btnStartCamera.disabled = false;
+      stopCamera();
+      clearPhotosAndCanvases();
+      showScreen('select');
+    });
+
+    el.btnRetake.addEventListener('click', async () => {
+      clearPhotosAndCanvases();
+      showScreen('camera');
+      await startCamera();
+    });
+
+    el.btnChangeLayout.addEventListener('click', () => {
+      clearPhotosAndCanvases();
+      showScreen('select');
+    });
+
+    el.btnSaveDrive.addEventListener('click', () => {
+      stopCamera();
+      showScreen('saved');
+      uploadToDrive();
+    });
+
+    el.btnNewSession.addEventListener('click', resetSession);
+    el.btnErrorNewSession.addEventListener('click', resetSession);
+    el.btnRetryUpload.addEventListener('click', uploadToDrive);
+    el.btnDownloadStrip.addEventListener('click', downloadStripFallback);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      stopCamera();
+    });
+
+    // Inisialisasi awal
+    renderLayoutSelector();
+    renderFrameSelector();
+  </script>
+</body>
+</html>
