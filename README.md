@@ -65,7 +65,7 @@ Untuk menambah desain frame baru, cukup tambahkan objek baru ke array `FRAMES` d
 Akses kamera (`getUserMedia`) pada browser HP **wajib** berjalan di HTTPS. Proyek ini murni file statis (`index.html`), jadi **tidak perlu `package.json`, tidak perlu `vercel.json`, dan tidak ada konfigurasi build**.
 
 ### Cara A: Lewat GitHub + Dashboard Vercel
-1. Unggah `index.html` ke repository GitHub (di folder root repository).
+1. Unggah `index.html` dan folder `frame-web/` ke repository GitHub (di folder root repository).
 2. Buka [vercel.com/new](https://vercel.com/new) dan pilih repository tersebut.
 3. Pada bagian **Configure Project**, biarkan pengaturan default tanpa build:
    - **Framework Preset**: `Other`
@@ -91,9 +91,9 @@ Akses kamera (`getUserMedia`) pada browser HP **wajib** berjalan di HTTPS. Proye
 ## 5. Catatan & Asumsi yang Diambil
 
 - **Token rahasia sederhana:** `SECRET_TOKEN` dikirim di body JSON (`token`) pada `POST` ke `Code.gs`. Karena aplikasi berjalan statis di browser tanpa server perantara, token ini bersifat pengaman ringan untuk menolak request yang tidak cocok, bukan rahasia kriptografis tingkat tinggi.
-- **Nama file foto & format:** Setiap sesi membuat subfolder `booth-YYYY-MM-DD-HH-mm-ss` di dalam folder Google Drive bernama `Photo Booth`, berisi `strip.jpg` dan `foto-1.jpg`, `foto-2.jpg`, dst. Jika nama sesi dari klien tidak valid, server membuat nama folder otomatis memakai zona waktu script (`Asia/Jakarta` sebagai fallback).
-- **Kualitas & ukuran:** Tiap foto satuan berdimensi `480×360` px (rasio 4:3, dipotong dari tengah video dan dicerminkan seperti pratinjau), diekspor sebagai JPEG kualitas `0.9`. Strip juga diekspor JPEG kualitas `0.9`.
-- **Layout 6 foto (2×3) & footer:** Untuk layout 6 foto (`2×3`), kamera hanya mengambil **3 kali foto** (`foto-1.jpg` sampai `foto-3.jpg`) lalu mencetaknya menjadi 6 slot: kolom kiri menurun berurutan **foto ke-3, foto ke-2, foto ke-1**, sedangkan kolom kanan menurun berurutan **foto ke-1, foto ke-2, foto ke-3**. Footer strip hanya menampilkan caption frame tanpa tanggal.
+- **Nama folder & file foto:** Sebelum foto, pengguna memasukkan nama yang dipakai sebagai nama subfolder di Google Drive (karakter tidak aman dibersihkan; jika kosong, fallback ke `booth-YYYY-MM-DD-HH-mm-ss`), berisi `strip.jpg` dan `foto-1.jpg`, `foto-2.jpg`, dst.
+- **Kualitas & ukuran:** Tiap foto satuan berdimensi `640×480` px (rasio 4:3, dipotong dari tengah video dan dicerminkan seperti pratinjau), diekspor sebagai JPEG kualitas `0.9`. Strip memakai template `1200×1800` px dari folder `frame-web/` (hasil potongan transparan & optimalisasi web dari gambar asli di `frame/` agar stiker di tepi bingkai tetap berada di atas foto dan aman dari batas memori canvas iOS Safari), lalu diekspor sebagai JPEG kualitas `0.9`.
+- **Frame & ganti frame di akhir:** Pilihan 2, 3, dan 4 foto telah diganti seluruhnya menjadi 4 frame dari `frame/` (`Retro Pop` 4 pose, `Navy Lace` 3 pose, `Coquette` 3 pose, dan `Satu Karya` 3 pose). Pengguna memilih frame di awal, dan setelah memotret dapat langsung mengganti frame di Layar Pratinjau. Jika sesi awal mengambil 3 pose lalu diganti ke frame 4 pose (`Retro Pop`), slot ke-4 otomatis mengulang foto ke-1 (atau pengguna dapat menekan **Ulangi foto**).
 - **Akses folder Drive:** Subfolder diatur ke `Anyone with the link` (hanya lihat / `VIEW`) agar tamu dapat memindai QR dan mengunduh foto tanpa login Google, sementara folder induk `Photo Booth` tetap privat milik admin.
 - **Privasi & memori:** Semua foto hanya disimpan di memori JavaScript selama sesi aktif, tidak ditulis ke `localStorage`, `sessionStorage`, atau penyimpanan browser lain, dan langsung dibersihkan saat tombol **Sesi baru** ditekan atau waktu reset otomatis habis.
 - **Cadangan kegagalan & fallback kamera:** Jika library `qrcodejs` gagal dimuat dari CDN, URL folder Drive ditampilkan sebagai teks/tautan biasa. Jika unggah ke Drive gagal, foto tetap dipertahankan di layar sampai pengguna menekan **Coba lagi**, **Unduh strip**, atau **Sesi baru**. Jika inisialisasi kamera/driver grafis macet lebih dari 10 detik, layar menampilkan pesan error beserta tombol **Coba lagi** alih-alih macet di *"Menyiapkan kamera…"*.

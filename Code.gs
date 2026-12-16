@@ -26,7 +26,7 @@ function doPost(e) {
     }
 
     const rootFolder = getTargetRootFolder();
-    const sessionName = resolveSessionName(payload.session);
+    const sessionName = resolveSessionName(payload.guestName, payload.session);
     const sessionFolder = rootFolder.createFolder(sessionName);
 
     // Atur agar siapa pun yang punya link dapat melihat folder sesi (hanya lihat)
@@ -77,7 +77,20 @@ function getTargetRootFolder() {
   return existing.hasNext() ? existing.next() : DriveApp.createFolder(ROOT_FOLDER_NAME);
 }
 
-function resolveSessionName(rawSession) {
+function sanitizeFolderName(rawName) {
+  if (typeof rawName !== 'string') return '';
+  return rawName
+    .replace(/[\u0000-\u001F\u007F/\\:*?"<>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[.\s]+|[.\s]+$/g, '')
+    .slice(0, 50);
+}
+
+function resolveSessionName(rawGuestName, rawSession) {
+  const cleanGuest = sanitizeFolderName(rawGuestName);
+  if (cleanGuest) {
+    return cleanGuest;
+  }
   if (typeof rawSession === 'string' && /^booth-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$/.test(rawSession)) {
     return rawSession;
   }

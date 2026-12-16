@@ -216,12 +216,14 @@
 
     .frame-thumb {
       width: 100%;
-      max-width: 120px;
+      max-width: 130px;
       height: auto;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 2 / 3;
       object-fit: contain;
       border-radius: 10px;
       display: block;
+      background: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(91, 35, 64, 0.1);
     }
 
     .frame-name {
@@ -238,39 +240,116 @@
       opacity: 0.78;
     }
 
-    .layout-grid {
+    .preview-frame-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--cream);
+      border: 2px solid var(--pink-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .preview-frame-section .section-title {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .preview-frame-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
 
-    .layout-btn {
-      flex-direction: column;
-      gap: 2px;
-      padding: 10px 6px;
-      min-height: 58px;
-      border-radius: var(--radius-md);
-      background: var(--cream);
+    .preview-frame-card {
+      background: var(--white);
       border: 2px solid var(--pink-light);
-      color: var(--pink-dark);
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-height: 48px;
+      color: var(--ink);
+      width: 100%;
     }
 
-    .layout-btn[aria-pressed="true"] {
-      background: var(--pink-dark);
+    .preview-frame-card[aria-pressed="true"] {
+      background: var(--pink-light);
       border-color: var(--pink-dark);
-      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(214, 63, 127, 0.18);
     }
 
-    .layout-num {
-      font-size: 1.2rem;
-      line-height: 1;
-      font-weight: 700;
+    .preview-frame-thumb {
+      width: 100%;
+      max-width: 56px;
+      aspect-ratio: 2 / 3;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
     }
 
-    .layout-sub {
+    .preview-frame-name {
       font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--pink-dark);
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .pose-note {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      color: var(--pink-deep);
+      background: var(--pink-light);
+      border-radius: 10px;
+      padding: 8px 10px;
       font-weight: 500;
-      opacity: 0.92;
+    }
+
+    .name-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .name-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--pink);
+      background: var(--cream);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .name-input::placeholder {
+      color: rgba(91, 35, 64, 0.45);
+    }
+
+    .name-input:focus-visible {
+      outline: 3px solid var(--pink-dark);
+      outline-offset: 2px;
+      background: var(--white);
+    }
+
+    .name-input.invalid {
+      border-color: var(--pink-deep);
+      background: #FFEAF2;
+    }
+
+    .input-error {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--pink-deep);
+      padding-left: 6px;
     }
 
     /* Layar Kamera */
@@ -570,15 +649,24 @@
     </header>
 
     <!-- 1. LAYAR PILIH -->
-    <section id="screen-select" class="screen active" aria-labelledby="select-heading">
-      <div>
-        <h2 id="select-heading" class="section-title">1. Pilih Frame</h2>
-        <div id="frame-grid" class="frame-grid" role="group" aria-label="Pilihan frame"></div>
+    <section id="screen-select" class="screen active" aria-labelledby="name-heading">
+      <div class="name-field">
+        <label id="name-heading" for="guest-name-input" class="section-title">1. Masukkan Nama Kamu</label>
+        <input
+          id="guest-name-input"
+          class="name-input"
+          type="text"
+          maxlength="40"
+          autocomplete="off"
+          placeholder="Contoh: Rina / Budi"
+          aria-describedby="name-error-msg"
+        />
+        <p id="name-error-msg" class="input-error hidden" role="alert">Isi namamu dulu ya sebelum mulai foto.</p>
       </div>
 
       <div>
-        <h2 class="section-title">2. Pilih Jumlah Foto</h2>
-        <div id="layout-grid" class="layout-grid" role="group" aria-label="Pilihan layout jumlah foto"></div>
+        <h2 class="section-title">2. Pilih Frame</h2>
+        <div id="frame-grid" class="frame-grid" role="group" aria-label="Pilihan frame"></div>
       </div>
 
       <button id="btn-start-camera" type="button" class="btn-primary">Mulai kamera</button>
@@ -622,10 +710,17 @@
         <div class="strip-stage">
           <canvas id="strip-canvas" aria-label="Pratinjau strip foto"></canvas>
         </div>
-        <div class="btn-stack">
-          <button id="btn-save-drive" type="button" class="btn-primary">Selesai dan simpan</button>
-          <button id="btn-retake" type="button" class="btn-secondary">Ulangi foto</button>
-          <button id="btn-change-layout" type="button" class="btn-soft">Ganti frame atau layout</button>
+        <div class="camera-controls">
+          <div class="preview-frame-section">
+            <h3 class="section-title">Ganti Frame</h3>
+            <div id="preview-frame-grid" class="preview-frame-grid" role="group" aria-label="Ganti frame hasil foto"></div>
+            <p id="preview-pose-note" class="pose-note hidden"></p>
+          </div>
+          <div class="btn-stack">
+            <button id="btn-save-drive" type="button" class="btn-primary">Selesai dan simpan</button>
+            <button id="btn-retake" type="button" class="btn-secondary">Ulangi foto</button>
+            <button id="btn-change-layout" type="button" class="btn-soft">Kembali ke awal</button>
+          </div>
         </div>
       </div>
     </section>
@@ -672,64 +767,75 @@
     const COUNTDOWN_SECONDS = 3;
     const SCAN_TIMEOUT_SECONDS = 60;
 
-    // Konstanta ukuran foto & jeda antar foto
-    const PHOTO_W = 480;
-    const PHOTO_H = 360;
+    // Konstanta ukuran foto, canvas frame, & jeda antar foto
+    const PHOTO_W = 640;
+    const PHOTO_H = 480;
+    const FRAME_W = 1200;
+    const FRAME_H = 1800;
     const INTER_SHOT_DELAY_MS = 700;
     const CAMERA_TIMEOUT_MS = 10000;
-    const LAYOUTS = [2, 3, 4, 6];
 
     // =========================================================
-    // DATA FRAME (tambah objek baru di sini untuk menambah frame)
+    // DATA FRAME DARI FOLDER frame-web/ (hasil potongan transparan dari folder frame/)
     // =========================================================
     const FRAMES = [
       {
-        id: 'strawberry',
-        name: 'Frame 1',
-        caption: 'Berry Cute!',
-        bg: ['#FFD6E8', '#FFF5F9', '#FFD6E8'],
-        pattern: 'strawberry',
-        topDecor: 'berries',
-        betweenDecor: 'dots',
-        slotStyle: 'scallop',
-        accent: '#D63F7F',
-        textColor: '#D63F7F'
+        id: 'frame-2',
+        name: 'Retro Pop',
+        poses: 4,
+        src: 'frame-web/2.png',
+        slots: [
+          { x: 68, y: 79, w: 453, h: 361, pose: 0 },
+          { x: 68, y: 496, w: 453, h: 360, pose: 1 },
+          { x: 68, y: 914, w: 453, h: 361, pose: 2 },
+          { x: 68, y: 1330, w: 453, h: 362, pose: 3 },
+          { x: 678, y: 93, w: 453, h: 362, pose: 0 },
+          { x: 678, y: 510, w: 453, h: 362, pose: 1 },
+          { x: 678, y: 928, w: 453, h: 362, pose: 2 },
+          { x: 678, y: 1346, w: 453, h: 362, pose: 3 }
+        ]
       },
       {
-        id: 'bunny',
-        name: 'Frame 2',
-        caption: 'Hop Hop!',
-        bg: ['#FFD6E8', '#FFEAF3', '#FFD6E8'],
-        pattern: 'hearts',
-        topDecor: 'bunnyEars',
-        betweenDecor: 'hearts',
-        slotStyle: 'sticker',
-        accent: '#FF9EC4',
-        textColor: '#D63F7F'
+        id: 'frame-3',
+        name: 'Navy Lace',
+        poses: 3,
+        src: 'frame-web/3.png',
+        slots: [
+          { x: 81, y: 158, w: 452, h: 328, pose: 0 },
+          { x: 78, y: 641, w: 452, h: 329, pose: 1 },
+          { x: 74, y: 1124, w: 452, h: 329, pose: 2 },
+          { x: 723, y: 361, w: 379, h: 303, pose: 0 },
+          { x: 723, y: 831, w: 379, h: 305, pose: 1 },
+          { x: 723, y: 1294, w: 379, h: 305, pose: 2 }
+        ]
       },
       {
-        id: 'clouds',
-        name: 'Frame 3',
-        caption: 'Dreamy Day',
-        bg: ['#FFD6E8', '#F2E5FF', '#E8D5FF'],
-        pattern: 'sparkles',
-        topDecor: 'clouds',
-        betweenDecor: 'stars',
-        slotStyle: 'sticker',
-        accent: '#C9A7EB',
-        textColor: '#D63F7F'
+        id: 'frame-4',
+        name: 'Coquette',
+        poses: 3,
+        src: 'frame-web/4.png',
+        slots: [
+          { x: 42, y: 199, w: 522, h: 362, pose: 0 },
+          { x: 42, y: 628, w: 522, h: 363, pose: 1 },
+          { x: 42, y: 1059, w: 522, h: 363, pose: 2 },
+          { x: 643, y: 301, w: 521, h: 363, pose: 0 },
+          { x: 643, y: 767, w: 521, h: 362, pose: 1 },
+          { x: 643, y: 1232, w: 521, h: 363, pose: 2 }
+        ]
       },
       {
-        id: 'gingham',
-        name: 'Frame 4',
-        caption: 'Cheese!',
-        bg: ['#FFF5F9', '#FFF5F9'],
-        pattern: 'gingham',
-        topDecor: 'bow',
-        betweenDecor: 'miniBows',
-        slotStyle: 'sticker',
-        accent: '#FF9EC4',
-        textColor: '#D63F7F'
+        id: 'frame-family',
+        name: 'Satu Karya',
+        poses: 3,
+        src: 'frame-web/Family.png',
+        slots: [
+          { x: 110, y: 316, w: 374, h: 303, pose: 0 },
+          { x: 110, y: 747, w: 374, h: 305, pose: 1 },
+          { x: 110, y: 1185, w: 374, h: 305, pose: 2 },
+          { x: 728, y: 316, w: 378, h: 303, pose: 0 },
+          { x: 728, y: 747, w: 378, h: 305, pose: 1 },
+          { x: 728, y: 1185, w: 378, h: 305, pose: 2 }
+        ]
       }
     ];
 
@@ -737,8 +843,8 @@
     // STATE APLIKASI (hanya di memori, tidak disimpan di storage)
     // =========================================================
     const state = {
+      guestName: '',
       frameId: FRAMES[0].id,
-      layoutCount: 4,
       photos: [],
       stripDataUrl: '',
       stream: null,
@@ -748,6 +854,8 @@
       scanRemaining: SCAN_TIMEOUT_SECONDS,
       wakeLock: null
     };
+
+    const frameImageCache = new Map();
 
     // =========================================================
     // ELEMEN DOM
@@ -760,8 +868,11 @@
     };
 
     const el = {
+      guestNameInput: document.getElementById('guest-name-input'),
+      nameErrorMsg: document.getElementById('name-error-msg'),
       frameGrid: document.getElementById('frame-grid'),
-      layoutGrid: document.getElementById('layout-grid'),
+      previewFrameGrid: document.getElementById('preview-frame-grid'),
+      previewPoseNote: document.getElementById('preview-pose-note'),
       btnStartCamera: document.getElementById('btn-start-camera'),
       cameraStatus: document.getElementById('camera-status-text'),
       progressDots: document.getElementById('progress-dots'),
@@ -798,15 +909,8 @@
       return FRAMES.find((f) => f.id === state.frameId) || FRAMES[0];
     }
 
-    function getCaptureCount(layoutCount) {
-      return layoutCount === 6 ? 3 : layoutCount;
-    }
-
-    function getSlotPhotoIndex(slotIndex, layoutCount) {
-      if (layoutCount !== 6) return slotIndex;
-      const row = Math.floor(slotIndex / 2);
-      const col = slotIndex % 2;
-      return col === 0 ? 2 - row : row;
+    function getCaptureCount() {
+      return getSelectedFrame().poses;
     }
 
     function showScreen(name) {
@@ -955,7 +1059,7 @@
         }
 
         el.btnCapture.disabled = false;
-        el.cameraStatus.textContent = `Siap memotret (${getCaptureCount(state.layoutCount)} foto)`;
+        el.cameraStatus.textContent = `Siap memotret (${getCaptureCount()} foto)`;
         renderProgressDots(0, false);
         requestWakeLock();
         return true;
@@ -998,7 +1102,7 @@
     }
 
     function renderProgressDots(completedCount, isActive) {
-      const total = getCaptureCount(state.layoutCount);
+      const total = getCaptureCount();
       el.progressDots.innerHTML = '';
       for (let i = 0; i < total; i++) {
         const dot = document.createElement('span');
@@ -1069,7 +1173,7 @@
       el.btnCapture.disabled = true;
       el.btnStartCamera.disabled = true;
 
-      const captureCount = getCaptureCount(state.layoutCount);
+      const captureCount = getCaptureCount();
       try {
         for (let i = 0; i < captureCount; i++) {
           if (state.captureRunId !== runId) return;
@@ -1117,603 +1221,139 @@
     }
 
     // =========================================================
-    // PENGGAMBARAN STRIP & FRAME DI CANVAS (1 FUNGSI GAMBAR)
+    // PENGGAMBARAN STRIP DENGAN TEMPLATE FRAME PNG
     // =========================================================
-    function roundRectPath(ctx, x, y, w, h, r) {
-      const radius = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.arcTo(x + w, y, x + w, y + h, radius);
-      ctx.arcTo(x + w, y + h, x, y + h, radius);
-      ctx.arcTo(x, y + h, x, y, radius);
-      ctx.arcTo(x, y, x + w, y, radius);
-      ctx.closePath();
-    }
-
-    function drawHeart(ctx, cx, cy, size, fill, stroke) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.beginPath();
-      ctx.moveTo(0, size * 0.35);
-      ctx.bezierCurveTo(size * 0.65, -size * 0.35, size * 1.1, size * 0.35, 0, size * 0.95);
-      ctx.bezierCurveTo(-size * 1.1, size * 0.35, -size * 0.65, -size * 0.35, 0, size * 0.35);
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-      if (stroke) {
-        ctx.lineWidth = Math.max(1.5, size * 0.12);
-        ctx.strokeStyle = stroke;
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawSparkle(ctx, cx, cy, r, fill) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.beginPath();
-      for (let i = 0; i < 4; i++) {
-        const angle = (i * Math.PI) / 2;
-        ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
-        ctx.lineTo(Math.cos(angle + Math.PI / 4) * (r * 0.32), Math.sin(angle + Math.PI / 4) * (r * 0.32));
-      }
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawStar(ctx, cx, cy, outerR, fill) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const r = i % 2 === 0 ? outerR : outerR * 0.45;
-        const a = (i * Math.PI) / 5 - Math.PI / 2;
-        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawStrawberry(ctx, cx, cy, size, rotation = 0) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rotation);
-      // Badan stroberi
-      ctx.beginPath();
-      ctx.moveTo(0, -size * 0.45);
-      ctx.bezierCurveTo(size * 0.85, -size * 0.45, size * 0.65, size * 0.75, 0, size * 0.9);
-      ctx.bezierCurveTo(-size * 0.65, size * 0.75, -size * 0.85, -size * 0.45, 0, -size * 0.45);
-      ctx.closePath();
-      ctx.fillStyle = '#FF5C8D';
-      ctx.fill();
-      // Biji kecil
-      ctx.fillStyle = '#FFF5F9';
-      const seeds = [
-        [-0.22, -0.05], [0.22, -0.05], [0, 0.18], [-0.18, 0.42], [0.18, 0.42]
-      ];
-      seeds.forEach(([sx, sy]) => {
-        ctx.beginPath();
-        ctx.arc(sx * size, sy * size, Math.max(1.2, size * 0.06), 0, Math.PI * 2);
-        ctx.fill();
-      });
-      // Daun hijau imut
-      ctx.fillStyle = '#7ED99C';
-      for (let i = -1; i <= 1; i++) {
-        ctx.beginPath();
-        ctx.ellipse(i * size * 0.22, -size * 0.52, size * 0.24, size * 0.13, i * 0.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawCloud(ctx, cx, cy, scale, fill) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.fillStyle = fill;
-      const puffs = [
-        [-28, 8, 22], [0, -4, 30], [30, 8, 22], [0, 14, 24]
-      ];
-      ctx.beginPath();
-      puffs.forEach(([px, py, pr]) => {
-        ctx.moveTo(px * scale + pr * scale, py * scale);
-        ctx.arc(px * scale, py * scale, pr * scale, 0, Math.PI * 2);
-      });
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawRibbonBow(ctx, cx, cy, scale, mainColor, accentColor) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
-      // Pita menjuntai
-      ctx.fillStyle = mainColor;
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 3;
-
-      ctx.beginPath();
-      ctx.moveTo(-6, 6);
-      ctx.lineTo(-34, 46);
-      ctx.lineTo(-16, 40);
-      ctx.lineTo(-4, 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(6, 6);
-      ctx.lineTo(34, 46);
-      ctx.lineTo(16, 40);
-      ctx.lineTo(4, 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Sayap pita kiri & kanan
-      [-1, 1].forEach((dir) => {
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(dir * 26, -34, dir * 64, -18, dir * 50, 14);
-        ctx.bezierCurveTo(dir * 38, 30, dir * 14, 14, 0, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-
-      // Simpul tengah
-      ctx.beginPath();
-      ctx.arc(0, 2, 12, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFD6E8';
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    const PATTERN_PAINTERS = {
-      strawberry(ctx, W, H) {
-        const step = 92;
-        for (let y = 38; y < H; y += step) {
-          for (let x = 36; x < W; x += step) {
-            const offset = ((Math.round(y / step) % 2) * step) / 2;
-            const px = x + offset;
-            if (px < W + 20) {
-              drawStrawberry(ctx, px, y, 16, ((x + y) % 3 - 1) * 0.2);
-            }
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.beginPath();
-            ctx.arc(x + 22, y + 40, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      },
-      hearts(ctx, W, H) {
-        const step = 88;
-        for (let y = 40; y < H; y += step) {
-          for (let x = 42; x < W; x += step) {
-            const offset = ((Math.round(y / step) % 2) * step) / 2;
-            drawHeart(ctx, x + offset, y, 13, 'rgba(255, 158, 196, 0.35)');
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-            ctx.beginPath();
-            ctx.arc(x + 18, y + 42, 3.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      },
-      sparkles(ctx, W, H) {
-        const step = 96;
-        for (let y = 45; y < H; y += step) {
-          for (let x = 40; x < W; x += step) {
-            const offset = ((Math.round(y / step) % 2) * step) / 2;
-            drawSparkle(ctx, x + offset, y, 13, 'rgba(255, 255, 255, 0.85)');
-            drawStar(ctx, x + 28, y + 48, 8, 'rgba(255, 158, 196, 0.45)');
-          }
-        }
-      },
-      gingham(ctx, W, H) {
-        const size = 38;
-        ctx.fillStyle = 'rgba(255, 158, 196, 0.24)';
-        for (let y = 0; y < H; y += size * 2) {
-          ctx.fillRect(0, y, W, size);
-        }
-        for (let x = 0; x < W; x += size * 2) {
-          ctx.fillRect(x, 0, size, H);
-        }
-        ctx.fillStyle = 'rgba(255, 214, 232, 0.32)';
-        for (let y = size; y < H; y += size * 2) {
-          for (let x = size; x < W; x += size * 2) {
-            ctx.fillRect(x, y, size, size);
-          }
-        }
-      }
-    };
-
-    const TOP_DECOR_PAINTERS = {
-      berries(ctx, W) {
-        const edgeX = W < 500 ? 52 : 76;
-        const size = W < 500 ? 17 : 22;
-        drawStrawberry(ctx, edgeX, 48, size, -0.22);
-        drawStrawberry(ctx, W - edgeX, 48, size, 0.22);
-        ctx.fillStyle = '#D63F7F';
-        ctx.font = `700 ${W < 500 ? 22 : 26}px Fredoka, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('♡ SUSU STROBERI ♡', W / 2, 50);
-      },
-      bunnyEars(ctx, W) {
-        const cx = W / 2;
-        [-36, 36].forEach((dx, idx) => {
-          ctx.save();
-          ctx.translate(cx + dx, 62);
-          ctx.rotate(idx === 0 ? -0.14 : 0.14);
-          // Telinga luar
-          ctx.beginPath();
-          ctx.ellipse(0, -12, 21, 38, 0, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fill();
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = '#FF9EC4';
-          ctx.stroke();
-          // Telinga dalam
-          ctx.beginPath();
-          ctx.ellipse(0, -10, 10, 23, 0, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFD6E8';
-          ctx.fill();
-          ctx.restore();
-        });
-        drawHeart(ctx, cx, 60, 12, '#D63F7F');
-      },
-      clouds(ctx, W) {
-        const edgeX = W < 500 ? 64 : 88;
-        const scale = W < 500 ? 0.68 : 0.85;
-        drawCloud(ctx, edgeX, 52, scale, 'rgba(255, 255, 255, 0.95)');
-        drawCloud(ctx, W - edgeX, 52, scale, 'rgba(255, 255, 255, 0.95)');
-        drawSparkle(ctx, W / 2, 48, 16, '#FFFFFF');
-        drawStar(ctx, W / 2 - 44, 44, 10, '#FF9EC4');
-        drawStar(ctx, W / 2 + 44, 44, 10, '#FF9EC4');
-      },
-      bow(ctx, W) {
-        const edgeX = W < 500 ? 68 : 88;
-        drawRibbonBow(ctx, edgeX, 50, W < 500 ? 0.82 : 0.95, '#FF9EC4', '#D63F7F');
-        drawRibbonBow(ctx, W - edgeX, 50, W < 500 ? 0.64 : 0.72, '#FFD6E8', '#D63F7F');
-      }
-    };
-
-    function getVerticalGapCenters(slots, cols) {
-      const centers = [];
-      for (let i = 0; i + cols < slots.length; i++) {
-        const cur = slots[i];
-        const below = slots[i + cols];
-        centers.push({
-          cx: cur.x + cur.w / 2,
-          midY: (cur.y + cur.h + below.y) / 2
-        });
-      }
-      return centers;
-    }
-
-    const BETWEEN_DECOR_PAINTERS = {
-      dots(ctx, slots, cols) {
-        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
-          [-60, 0, 60].forEach((dx) => {
-            ctx.fillStyle = '#FFFFFF';
-            ctx.beginPath();
-            ctx.arc(cx + dx, midY, 5, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        });
-      },
-      hearts(ctx, slots, cols) {
-        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
-          const y = midY - 5;
-          drawHeart(ctx, cx - 54, y, 9, '#D63F7F');
-          drawHeart(ctx, cx, y, 10, '#FF9EC4', '#FFFFFF');
-          drawHeart(ctx, cx + 54, y, 9, '#D63F7F');
-        });
-      },
-      stars(ctx, slots, cols) {
-        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
-          drawSparkle(ctx, cx - 56, midY, 9, '#FFFFFF');
-          drawStar(ctx, cx, midY, 9, '#FF9EC4');
-          drawSparkle(ctx, cx + 56, midY, 9, '#FFFFFF');
-        });
-      },
-      miniBows(ctx, slots, cols) {
-        getVerticalGapCenters(slots, cols).forEach(({ cx, midY }) => {
-          drawHeart(ctx, cx - 44, midY - 4, 8, '#FFD6E8', '#D63F7F');
-          drawHeart(ctx, cx, midY - 4, 9, '#FF9EC4', '#D63F7F');
-          drawHeart(ctx, cx + 44, midY - 4, 8, '#FFD6E8', '#D63F7F');
-        });
-      }
-    };
-
-    function drawSlotBorder(ctx, x, y, w, h, slotStyle) {
-      ctx.save();
-      ctx.shadowColor = 'rgba(214, 63, 127, 0.2)';
-      ctx.shadowBlur = 12;
-      ctx.shadowOffsetY = 4;
-      ctx.fillStyle = '#FFFFFF';
-
-      if (slotStyle === 'scallop') {
-        // Bingkai bergelombang putih (scalloped) di sekeliling foto
-        const pad = 12;
-        const r = 13;
-        const left = x - pad;
-        const top = y - pad;
-        const bw = w + pad * 2;
-        const bh = h + pad * 2;
-
-        roundRectPath(ctx, left, top, bw, bh, 20);
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-
-        const countX = Math.max(8, Math.round(bw / 22));
-        const countY = Math.max(6, Math.round(bh / 22));
-        for (let i = 0; i <= countX; i++) {
-          const px = left + (bw * i) / countX;
-          ctx.beginPath();
-          ctx.arc(px, top, r, 0, Math.PI * 2);
-          ctx.arc(px, top + bh, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        for (let j = 0; j <= countY; j++) {
-          const py = top + (bh * j) / countY;
-          ctx.beginPath();
-          ctx.arc(left, py, r, 0, Math.PI * 2);
-          ctx.arc(left + bw, py, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        // Bingkai stiker putih tebal membulat
-        const pad = 12;
-        roundRectPath(ctx, x - pad, y - pad, w + pad * 2, h + pad * 2, 28);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawPlaceholderSlot(ctx, x, y, w, h, index, frame) {
-      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-      grad.addColorStop(0, '#FFF5F9');
-      grad.addColorStop(1, frame.bg[0]);
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, w, h);
-
-      const cx = x + w / 2;
-      const cy = y + h / 2;
-      ctx.fillStyle = 'rgba(214, 63, 127, 0.22)';
-      ctx.beginPath();
-      ctx.arc(cx, cy - 18, 42, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 72, 68, 46, 0, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#D63F7F';
-      ctx.font = '600 28px Fredoka, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`Foto ${index + 1}`, cx, cy + 95);
-    }
-
     function loadImage(src) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onerror = () => reject(new Error(`Gagal memuat gambar: ${src}`));
         img.src = src;
       });
     }
 
-    function computeStripLayout(layoutCount) {
-      const cols = layoutCount === 6 ? 2 : 1;
-      const rows = layoutCount === 6 ? 3 : layoutCount;
-      const padX = 44;
-      const padTop = 104;
-      const gap = 30;
-      const footerH = 96;
-      const W = padX * 2 + cols * PHOTO_W + (cols - 1) * gap;
-      const H = padTop + rows * PHOTO_H + (rows - 1) * gap + footerH;
+    async function getFrameImage(frame) {
+      if (frameImageCache.has(frame.id)) {
+        return frameImageCache.get(frame.id);
+      }
+      const img = await loadImage(frame.src);
+      frameImageCache.set(frame.id, img);
+      return img;
+    }
 
-      const slots = [];
-      for (let i = 0; i < layoutCount; i++) {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        slots.push({
-          x: padX + col * (PHOTO_W + gap),
-          y: padTop + row * (PHOTO_H + gap),
-          w: PHOTO_W,
-          h: PHOTO_H
+    function drawImageCover(ctx, img, dx, dy, dw, dh) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const srcAspect = iw / ih;
+      const dstAspect = dw / dh;
+      let sx = 0;
+      let sy = 0;
+      let sw = iw;
+      let sh = ih;
+
+      if (srcAspect > dstAspect) {
+        sw = ih * dstAspect;
+        sx = (iw - sw) / 2;
+      } else {
+        sh = iw / dstAspect;
+        sy = (ih - sh) / 2;
+      }
+
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+
+    async function drawStrip(canvas, frame, photos) {
+      const [frameImg, photoImgs] = await Promise.all([
+        getFrameImage(frame),
+        photos && photos.length ? Promise.all(photos.map(loadImage)) : Promise.resolve([])
+      ]);
+
+      canvas.width = FRAME_W;
+      canvas.height = FRAME_H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, FRAME_W, FRAME_H);
+
+      if (photoImgs.length > 0) {
+        frame.slots.forEach((slot) => {
+          const img = photoImgs[slot.pose % photoImgs.length];
+          if (!img) return;
+          // Sedikit bleed 2px agar tidak ada celah tipis di tepi oval/ombak bingkai
+          drawImageCover(ctx, img, slot.x - 2, slot.y - 2, slot.w + 4, slot.h + 4);
         });
       }
 
-      return { cols, rows, footerH, W, H, slots };
-    }
-
-    function paintFrameTemplate(canvas, frame, layoutCount) {
-      const layout = computeStripLayout(layoutCount);
-      const { cols, footerH, W, H, slots } = layout;
-
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
-
-      // 1. Latar gradasi
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      frame.bg.forEach((color, idx) => {
-        grad.addColorStop(idx / Math.max(1, frame.bg.length - 1), color);
-      });
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // 2. Pola latar
-      const paintPattern = PATTERN_PAINTERS[frame.pattern];
-      if (paintPattern) paintPattern(ctx, W, H);
-
-      // 3. Dekorasi atas strip
-      const paintTop = TOP_DECOR_PAINTERS[frame.topDecor];
-      if (paintTop) paintTop(ctx, W);
-
-      // 4. Dekorasi di sela foto
-      const paintBetween = BETWEEN_DECOR_PAINTERS[frame.betweenDecor];
-      if (paintBetween) paintBetween(ctx, slots, cols);
-
-      // 5. Bingkai tiap slot foto
-      slots.forEach((slot) => {
-        drawSlotBorder(ctx, slot.x, slot.y, slot.w, slot.h, frame.slotStyle);
-      });
-
-      // 6. Area footer (caption frame saja, tanpa tanggal)
-      const footerTop = H - footerH + 16;
-      const pillW = Math.min(W - 76, 450);
-      const pillH = 60;
-      const pillX = (W - pillW) / 2;
-      ctx.save();
-      roundRectPath(ctx, pillX, footerTop, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = frame.accent;
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = frame.textColor;
-      ctx.font = '700 28px Fredoka, sans-serif';
-      ctx.fillText(frame.caption, W / 2, footerTop + pillH / 2);
-      ctx.restore();
-
-      return layout;
-    }
-
-    async function drawStrip(canvas, frame, photos, layoutCount) {
-      if (document.fonts && document.fonts.ready) {
-        try { await document.fonts.ready; } catch (_) {}
-      }
-
-      const { slots } = paintFrameTemplate(canvas, frame, layoutCount);
-      const ctx = canvas.getContext('2d');
-
-      // Gambar tiap slot + foto (atau placeholder untuk miniatur)
-      const loadedImages = photos && photos.length
-        ? await Promise.all(photos.map((src) => loadImage(src)))
-        : [];
-
-      slots.forEach((slot, idx) => {
-        const photoIdx = getSlotPhotoIndex(idx, layoutCount);
-        ctx.save();
-        roundRectPath(ctx, slot.x, slot.y, slot.w, slot.h, 18);
-        ctx.clip();
-        if (loadedImages[photoIdx]) {
-          ctx.drawImage(loadedImages[photoIdx], slot.x, slot.y, slot.w, slot.h);
-        } else {
-          drawPlaceholderSlot(ctx, slot.x, slot.y, slot.w, slot.h, photoIdx, frame);
-        }
-        ctx.restore();
-      });
+      ctx.drawImage(frameImg, 0, 0, FRAME_W, FRAME_H);
     }
 
     async function renderPreviewStrip() {
       const frame = getSelectedFrame();
-      await drawStrip(el.stripCanvas, frame, state.photos, state.layoutCount);
+      await drawStrip(el.stripCanvas, frame, state.photos);
       state.stripDataUrl = el.stripCanvas.toDataURL('image/jpeg', 0.9);
+
+      if (state.photos.length > 0 && state.photos.length < frame.poses) {
+        el.previewPoseNote.textContent = `Frame ini punya ${frame.poses} pose — pose ke-${frame.poses} mengulang foto 1 (atau tekan "Ulangi foto" untuk ${frame.poses} pose baru).`;
+        el.previewPoseNote.classList.remove('hidden');
+      } else {
+        el.previewPoseNote.classList.add('hidden');
+      }
     }
 
     // =========================================================
-    // RENDER PILIHAN FRAME & LAYOUT (LAYAR PILIH)
+    // RENDER PILIHAN FRAME (LAYAR PILIH & LAYAR PRATINJAU)
     // =========================================================
-    let thumbRenderId = 0;
+    function buildFrameCards(container, cardClass, thumbClass, nameClass, includeSubtitle, onSelect) {
+      container.innerHTML = '';
+      FRAMES.forEach((frame) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cardClass;
+        btn.dataset.frameId = frame.id;
+        btn.setAttribute('aria-pressed', String(frame.id === state.frameId));
 
-    async function renderFrameSelector() {
-      const renderId = ++thumbRenderId;
+        const img = document.createElement('img');
+        img.className = thumbClass;
+        img.src = frame.src;
+        img.alt = `Miniatur frame ${frame.name}`;
+        img.loading = 'eager';
 
-      if (el.frameGrid.children.length === 0) {
-        FRAMES.forEach((frame) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'frame-card';
-          btn.dataset.frameId = frame.id;
-          btn.setAttribute('aria-pressed', String(frame.id === state.frameId));
+        const nameSpan = document.createElement('span');
+        nameSpan.className = nameClass;
+        nameSpan.textContent = frame.name;
 
-          const img = document.createElement('img');
-          img.className = 'frame-thumb';
-          img.alt = `Miniatur frame ${frame.name}`;
+        btn.append(img, nameSpan);
 
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'frame-name';
-          nameSpan.textContent = frame.name;
-
+        if (includeSubtitle) {
           const capSpan = document.createElement('span');
           capSpan.className = 'frame-caption';
-          capSpan.textContent = frame.caption;
-
-          btn.append(img, nameSpan, capSpan);
-          btn.addEventListener('click', () => {
-            state.frameId = frame.id;
-            updateFrameButtons();
-          });
-          el.frameGrid.appendChild(btn);
-        });
-      }
-
-      for (const frame of FRAMES) {
-        if (renderId !== thumbRenderId) return;
-        const thumbCanvas = document.createElement('canvas');
-        await drawStrip(thumbCanvas, frame, [], state.layoutCount);
-        if (renderId !== thumbRenderId) {
-          thumbCanvas.width = 0;
-          thumbCanvas.height = 0;
-          return;
+          capSpan.textContent = `${frame.poses} Pose`;
+          btn.appendChild(capSpan);
         }
-        const img = el.frameGrid.querySelector(`[data-frame-id="${frame.id}"] .frame-thumb`);
-        if (img) {
-          img.src = thumbCanvas.toDataURL('image/jpeg', 0.82);
-        }
-        thumbCanvas.width = 0;
-        thumbCanvas.height = 0;
-      }
+
+        btn.addEventListener('click', () => onSelect(frame.id));
+        container.appendChild(btn);
+      });
     }
 
     function updateFrameButtons() {
-      el.frameGrid.querySelectorAll('.frame-card').forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.frameId === state.frameId));
-      });
-    }
-
-    function renderLayoutSelector() {
-      el.layoutGrid.innerHTML = '';
-      LAYOUTS.forEach((count) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'layout-btn';
-        btn.dataset.count = String(count);
-        btn.setAttribute('aria-pressed', String(count === state.layoutCount));
-
-        const num = document.createElement('span');
-        num.className = 'layout-num';
-        num.textContent = String(count);
-
-        const sub = document.createElement('span');
-        sub.className = 'layout-sub';
-        sub.textContent = count === 6 ? '2×3 (3 pose)' : 'Foto';
-
-        btn.append(num, sub);
-        btn.addEventListener('click', () => {
-          state.layoutCount = count;
-          updateLayoutButtons();
-          renderFrameSelector();
+      [el.frameGrid, el.previewFrameGrid].forEach((container) => {
+        container.querySelectorAll('[data-frame-id]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.frameId === state.frameId));
         });
-        el.layoutGrid.appendChild(btn);
       });
     }
 
-    function updateLayoutButtons() {
-      el.layoutGrid.querySelectorAll('.layout-btn').forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(Number(btn.dataset.count) === state.layoutCount));
+    function renderFrameSelectors() {
+      buildFrameCards(el.frameGrid, 'frame-card', 'frame-thumb', 'frame-name', true, (id) => {
+        state.frameId = id;
+        updateFrameButtons();
+      });
+      buildFrameCards(el.previewFrameGrid, 'preview-frame-card', 'preview-frame-thumb', 'preview-frame-name', false, async (id) => {
+        if (state.frameId === id) return;
+        state.frameId = id;
+        updateFrameButtons();
+        await renderPreviewStrip();
       });
     }
 
@@ -1815,6 +1455,7 @@
 
       const payload = {
         token: SECRET_TOKEN,
+        guestName: state.guestName,
         session: formatSessionFolderName(new Date()),
         files
       };
@@ -1859,9 +1500,13 @@
 
     function downloadStripFallback() {
       if (!state.stripDataUrl) return;
+      const safeName = state.guestName
+        ? state.guestName.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '')
+        : '';
+      const prefix = safeName || formatSessionFolderName(new Date());
       const a = document.createElement('a');
       a.href = state.stripDataUrl;
-      a.download = `${formatSessionFolderName(new Date())}-strip.jpg`;
+      a.download = `${prefix}-strip.jpg`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1874,6 +1519,7 @@
       state.photos.length = 0;
       state.photos = [];
       state.stripDataUrl = '';
+      el.previewPoseNote.classList.add('hidden');
       const ctx = el.stripCanvas.getContext('2d');
       if (ctx && el.stripCanvas.width && el.stripCanvas.height) {
         ctx.clearRect(0, 0, el.stripCanvas.width, el.stripCanvas.height);
@@ -1882,9 +1528,17 @@
       el.stripCanvas.height = 0;
     }
 
+    function clearNameValidation() {
+      el.guestNameInput.classList.remove('invalid');
+      el.nameErrorMsg.classList.add('hidden');
+    }
+
     function resetSession() {
       state.captureRunId += 1;
       state.isCapturing = false;
+      state.guestName = '';
+      el.guestNameInput.value = '';
+      clearNameValidation();
       stopCamera();
       clearSavedUi();
       clearPhotosAndCanvases();
@@ -1894,7 +1548,22 @@
     // =========================================================
     // EVENT LISTENERS
     // =========================================================
+    el.guestNameInput.addEventListener('input', () => {
+      if (el.guestNameInput.value.trim()) {
+        clearNameValidation();
+      }
+    });
+
     el.btnStartCamera.addEventListener('click', async () => {
+      const name = el.guestNameInput.value.trim();
+      if (!name) {
+        el.guestNameInput.classList.add('invalid');
+        el.nameErrorMsg.classList.remove('hidden');
+        el.guestNameInput.focus();
+        return;
+      }
+      state.guestName = name;
+      clearNameValidation();
       clearPhotosAndCanvases();
       requestWakeLock();
       showScreen('camera');
@@ -1994,8 +1663,7 @@
     });
 
     // Inisialisasi awal
-    renderLayoutSelector();
-    renderFrameSelector();
+    renderFrameSelectors();
   </script>
 </body>
 </html>
