@@ -622,7 +622,7 @@
     // =========================================================
     // KONFIGURASI UTAMA (ubah nilai di bawah sesuai kebutuhan)
     // =========================================================
-    const DRIVE_URL = '';
+    const DRIVE_URL = 'https://drive.google.com/drive/folders/1MTs9E5su-5tprnWFmG8224W0MAlVhrlR?usp=sharing';
     const SECRET_TOKEN = 'tes';
     const COUNTDOWN_SECONDS = 3;
     const SCAN_TIMEOUT_SECONDS = 60;
@@ -640,7 +640,7 @@
     const FRAMES = [
       {
         id: 'strawberry',
-        name: 'Susu Stroberi',
+        name: 'Frame 1',
         caption: 'Berry Cute!',
         bg: ['#FFD6E8', '#FFF5F9', '#FFD6E8'],
         pattern: 'strawberry',
@@ -652,7 +652,7 @@
       },
       {
         id: 'bunny',
-        name: 'Kelinci Manis',
+        name: 'Frame 2',
         caption: 'Hop Hop!',
         bg: ['#FFD6E8', '#FFEAF3', '#FFD6E8'],
         pattern: 'hearts',
@@ -664,7 +664,7 @@
       },
       {
         id: 'clouds',
-        name: 'Awan Permen',
+        name: 'Frame 3',
         caption: 'Dreamy Day',
         bg: ['#FFD6E8', '#F2E5FF', '#E8D5FF'],
         pattern: 'sparkles',
@@ -676,7 +676,7 @@
       },
       {
         id: 'gingham',
-        name: 'Pita Gingham',
+        name: 'Frame 4',
         caption: 'Cheese!',
         bg: ['#FFF5F9', '#FFF5F9'],
         pattern: 'gingham',
@@ -753,18 +753,21 @@
       return FRAMES.find((f) => f.id === state.frameId) || FRAMES[0];
     }
 
+    function getCaptureCount(layoutCount) {
+      return layoutCount === 6 ? 3 : layoutCount;
+    }
+
+    function getSlotPhotoIndex(slotIndex, layoutCount) {
+      if (layoutCount !== 6) return slotIndex;
+      const row = Math.floor(slotIndex / 2);
+      const col = slotIndex % 2;
+      return col === 0 ? 2 - row : row;
+    }
+
     function showScreen(name) {
       Object.entries(screens).forEach(([key, node]) => {
         node.classList.toggle('active', key === name);
       });
-    }
-
-    function formatIndonesianDate(date) {
-      return new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }).format(date);
     }
 
     function formatSessionFolderName(date) {
@@ -907,7 +910,7 @@
         }
 
         el.btnCapture.disabled = false;
-        el.cameraStatus.textContent = `Siap memotret (${state.layoutCount} foto)`;
+        el.cameraStatus.textContent = `Siap memotret (${getCaptureCount(state.layoutCount)} foto)`;
         renderProgressDots(0, false);
         requestWakeLock();
         return true;
@@ -950,8 +953,9 @@
     }
 
     function renderProgressDots(completedCount, isActive) {
+      const total = getCaptureCount(state.layoutCount);
       el.progressDots.innerHTML = '';
-      for (let i = 0; i < state.layoutCount; i++) {
+      for (let i = 0; i < total; i++) {
         const dot = document.createElement('span');
         dot.className = 'progress-dot';
         if (i < completedCount) {
@@ -1016,11 +1020,12 @@
       el.btnCapture.disabled = true;
       el.btnStartCamera.disabled = true;
 
+      const captureCount = getCaptureCount(state.layoutCount);
       try {
-        for (let i = 0; i < state.layoutCount; i++) {
+        for (let i = 0; i < captureCount; i++) {
           if (state.captureRunId !== runId) return;
 
-          el.cameraStatus.textContent = `Foto ${i + 1} dari ${state.layoutCount}`;
+          el.cameraStatus.textContent = `Foto ${i + 1} dari ${captureCount}`;
           renderProgressDots(i, true);
 
           el.countdownOverlay.classList.add('visible');
@@ -1043,7 +1048,7 @@
           renderProgressDots(i + 1, false);
           await triggerFlash();
 
-          if (i < state.layoutCount - 1) {
+          if (i < captureCount - 1) {
             await sleep(INTER_SHOT_DELAY_MS, runId);
           }
         }
@@ -1450,7 +1455,7 @@
       });
     }
 
-    async function drawStrip(canvas, frame, photos, layoutCount, dateText) {
+    async function drawStrip(canvas, frame, photos, layoutCount) {
       if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (_) {}
       }
@@ -1460,7 +1465,7 @@
       const padX = 44;
       const padTop = 104;
       const gap = 30;
-      const footerH = 114;
+      const footerH = 96;
 
       const W = padX * 2 + cols * PHOTO_W + (cols - 1) * gap;
       const H = padTop + rows * PHOTO_H + (rows - 1) * gap + footerH;
@@ -1508,24 +1513,26 @@
         : [];
 
       slots.forEach((slot, idx) => {
+        const photoIdx = getSlotPhotoIndex(idx, layoutCount);
         drawSlotBorder(ctx, slot.x, slot.y, slot.w, slot.h, frame.slotStyle);
         ctx.save();
         roundRectPath(ctx, slot.x, slot.y, slot.w, slot.h, 18);
         ctx.clip();
-        if (loadedImages[idx]) {
-          ctx.drawImage(loadedImages[idx], slot.x, slot.y, slot.w, slot.h);
+        if (loadedImages[photoIdx]) {
+          ctx.drawImage(loadedImages[photoIdx], slot.x, slot.y, slot.w, slot.h);
         } else {
-          drawPlaceholderSlot(ctx, slot.x, slot.y, slot.w, slot.h, idx, frame);
+          drawPlaceholderSlot(ctx, slot.x, slot.y, slot.w, slot.h, photoIdx, frame);
         }
         ctx.restore();
       });
 
-      // 7. Area footer (caption frame + tanggal Indonesia)
-      const footerTop = H - footerH + 14;
+      // 7. Area footer (caption frame saja, tanpa tanggal)
+      const footerTop = H - footerH + 16;
       const pillW = Math.min(W - 76, 450);
+      const pillH = 60;
       const pillX = (W - pillW) / 2;
       ctx.save();
-      roundRectPath(ctx, pillX, footerTop, pillW, 74, 37);
+      roundRectPath(ctx, pillX, footerTop, pillW, pillH, pillH / 2);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.fill();
       ctx.lineWidth = 3;
@@ -1536,18 +1543,13 @@
       ctx.textBaseline = 'middle';
       ctx.fillStyle = frame.textColor;
       ctx.font = '700 28px Fredoka, sans-serif';
-      ctx.fillText(frame.caption, W / 2, footerTop + 26);
-
-      ctx.fillStyle = '#7C3A5A';
-      ctx.font = '500 19px Fredoka, sans-serif';
-      ctx.fillText(dateText, W / 2, footerTop + 54);
+      ctx.fillText(frame.caption, W / 2, footerTop + pillH / 2);
       ctx.restore();
     }
 
     async function renderPreviewStrip() {
       const frame = getSelectedFrame();
-      const dateText = formatIndonesianDate(new Date());
-      await drawStrip(el.stripCanvas, frame, state.photos, state.layoutCount, dateText);
+      await drawStrip(el.stripCanvas, frame, state.photos, state.layoutCount);
       state.stripDataUrl = el.stripCanvas.toDataURL('image/jpeg', 0.9);
     }
 
@@ -1558,7 +1560,6 @@
 
     async function renderFrameSelector() {
       const renderId = ++thumbRenderId;
-      const dateText = formatIndonesianDate(new Date());
 
       if (el.frameGrid.children.length === 0) {
         FRAMES.forEach((frame) => {
@@ -1592,7 +1593,7 @@
       for (const frame of FRAMES) {
         if (renderId !== thumbRenderId) return;
         const thumbCanvas = document.createElement('canvas');
-        await drawStrip(thumbCanvas, frame, [], state.layoutCount, dateText);
+        await drawStrip(thumbCanvas, frame, [], state.layoutCount);
         if (renderId !== thumbRenderId) {
           thumbCanvas.width = 0;
           thumbCanvas.height = 0;
@@ -1628,7 +1629,7 @@
 
         const sub = document.createElement('span');
         sub.className = 'layout-sub';
-        sub.textContent = count === 6 ? '2×3 Foto' : 'Foto';
+        sub.textContent = count === 6 ? '2×3 (3 pose)' : 'Foto';
 
         btn.append(num, sub);
         btn.addEventListener('click', () => {
