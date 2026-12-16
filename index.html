@@ -622,7 +622,7 @@
     // =========================================================
     // KONFIGURASI UTAMA (ubah nilai di bawah sesuai kebutuhan)
     // =========================================================
-    const DRIVE_URL = 'https://drive.google.com/drive/folders/1MTs9E5su-5tprnWFmG8224W0MAlVhrlR?usp=sharing';
+    const DRIVE_URL = 'https://script.google.com/macros/s/AKfycbyhZv_tqwAoSoIbdI4N6S4olLl3e_9c3dItjqUwzc68Up8DEAMkxpyhZfzJqCH-SzmV/exec';
     const SECRET_TOKEN = 'tes';
     const COUNTDOWN_SECONDS = 3;
     const SCAN_TIMEOUT_SECONDS = 60;
@@ -1716,7 +1716,14 @@
 
       if (!DRIVE_URL || DRIVE_URL.includes('PASTE_URL_WEB_APP')) {
         showUploadError(
-          'URL Google Apps Script belum dipasang di konstanta DRIVE_URL pada file index.html. Kamu tetap bisa mengunduh strip sebagai cadangan.'
+          'URL Google Apps Script belum dipasang di konstanta DRIVE_URL pada file index.html. Deploy Code.gs terlebih dahulu lalu tempel URL /exec ke DRIVE_URL.'
+        );
+        return;
+      }
+
+      if (DRIVE_URL.includes('drive.google.com')) {
+        showUploadError(
+          'DRIVE_URL tidak boleh diisi link folder Google Drive langsung. Tempel link folder Drive ke TARGET_FOLDER di Code.gs, deploy Code.gs sebagai Web App, lalu tempel URL script.google.com/.../exec ke DRIVE_URL di index.html.'
         );
         return;
       }
@@ -1873,6 +1880,47 @@
 
     window.addEventListener('pagehide', () => {
       stopCamera();
+    });
+
+    // =========================================================
+    // BACKSOUND KLIK TOMBOL (Web Audio API, tanpa file eksternal)
+    // =========================================================
+    let audioCtx = null;
+
+    function playButtonClickSound() {
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new AudioContextCtor();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.055);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      } catch (_) {
+        // Abaikan jika browser memblokir atau tidak mendukung Web Audio
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const btn = event.target && event.target.closest('button');
+      if (!btn || btn.disabled) return;
+      playButtonClickSound();
     });
 
     // Inisialisasi awal

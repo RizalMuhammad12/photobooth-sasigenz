@@ -2,8 +2,8 @@ const ROOT_FOLDER_NAME = 'Photo Booth';
 // Tempel link folder Google Drive (atau Folder ID) dari pemilik acara di sini.
 // Pemilik cukup membagikan folder tersebut ke email Google kamu sebagai Editor.
 // Jika dibiarkan kosong (''), foto disimpan ke folder "Photo Booth" di Drive milik akun penyebar script.
-const TARGET_FOLDER = '';
-const SECRET_TOKEN = 'GANTI_TOKEN_RAHASIA_DI_SINI';
+const TARGET_FOLDER = 'https://drive.google.com/drive/folders/1MTs9E5su-5tprnWFmG8224W0MAlVhrlR?usp=sharing';
+const SECRET_TOKEN = 'tes';
 
 function doGet() {
   return jsonResponse({ ok: true, message: 'Photo Booth Web App aktif.' });
